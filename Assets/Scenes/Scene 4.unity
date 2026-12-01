@@ -820,6 +820,14 @@ MonoBehaviour:
   fingerprintShader: {fileID: 4800000, guid: b017ae6fff2e48ab923cb2089d58d917, type: 3}
   boardGhostSprite: {fileID: 21300000, guid: 44b50ab761b1422f98064c8d40568482, type: 3}
   boardHandImpact: {fileID: 8300000, guid: c22b68957f7576d42a0e9fb5e2fd6688, type: 3}
+  lighterIcon: {fileID: 21300000, guid: f8c545cb100c9334180007e141aea819, type: 2}
+  debugLighter: 1
+  flameFrames: []
+  flameFps: 12
+  igniteDuration: 0.4
+  candleLightClip: {fileID: 8300000, guid: 63c746b07a18ecf41be520fd1630a504, type: 3}
+  candleLightVolume: 1
+  candleLightPitchVariation: 0.06
   onCandlePuzzleSolved:
     m_PersistentCalls:
       m_Calls: []
@@ -1407,7 +1415,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -103.11084}
+  m_AnchoredPosition: {x: 0, y: -103.11096}
   m_SizeDelta: {x: 0, y: -206.22266}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &964850336
@@ -5506,7 +5514,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8233799816193955497, guid: 76c9f6ec2cd27a9409c35bf2f12a8960, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.96623933
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8233799816193955497, guid: 76c9f6ec2cd27a9409c35bf2f12a8960, type: 3}
       propertyPath: m_AnchorMin.y

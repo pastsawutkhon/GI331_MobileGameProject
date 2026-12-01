@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 
 namespace Solution
 {
@@ -76,6 +78,7 @@ namespace Solution
 
         private void LateUpdate()
         {
+            UpdateLighterDrag();
             UpdateTouchHints();
             UpdateCandleNumbers();
             if (zoomView != ZoomView.Paper || !centerBackgroundImage || !paperCloseUp) return;
@@ -85,6 +88,140 @@ namespace Solution
             if (centerBackgroundImage.sprite != paper)
                 centerBackgroundImage.sprite = paper;
         }
+
+        #region Lighter drag (drag the lighter from the inventory onto a candle)
+
+        [Header("Lighter (drag from inventory to light candles)")]
+        [SerializeField] private Sprite lighterIcon; // same sprite as the lighter's inventory icon
+        [SerializeField] private bool debugLighter = true; // prints why the lighter did or did not work
+        private InventoryUI inventoryUI;
+        private bool draggingLighter;
+
+        private bool ReadPointer(out Vector2 position, out bool down, out bool up)
+        {
+#if ENABLE_INPUT_SYSTEM
+            var pointer = UnityEngine.InputSystem.Pointer.current;
+            if (pointer == null) { position = default; down = up = false; return false; }
+            position = pointer.position.ReadValue();
+            down = pointer.press.wasPressedThisFrame;
+            up = pointer.press.wasReleasedThisFrame;
+            return true;
+#else
+            if (Input.touchCount > 0)
+            {
+                Touch touch = Input.GetTouch(0);
+                position = touch.position;
+                down = touch.phase == TouchPhase.Began;
+                up = touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled;
+                return true;
+            }
+            position = Input.mousePosition;
+            down = Input.GetMouseButtonDown(0);
+            up = Input.GetMouseButtonUp(0);
+            return true;
+#endif
+        }
+
+        // Finds the inventory slot under the pointer by geometry, so it does not depend on
+        // raycastTarget, on the icon being enabled, or on which child object gets hit.
+        private int SlotAtPoint(Vector2 screenPosition)
+        {
+            Image[] images = inventoryUI.slotImages;
+            for (int i = 0; i < images.Length; i++)
+            {
+                Image img = images[i];
+                if (!img || !img.canvas) continue;
+                Canvas root = img.canvas.rootCanvas;
+                Camera camera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null :
+                    (root.worldCamera ? root.worldCamera : Cam);
+                if (RectTransformUtility.RectangleContainsScreenPoint(img.rectTransform, screenPosition, camera))
+                    return i;
+            }
+            return -1;
+        }
+
+        private bool IsLighterAt(Vector2 screenPosition)
+        {
+            if (!lighterIcon) { LighterLog("Lighter Icon is NOT assigned in the Inspector"); return false; }
+            if (!inventoryUI) inventoryUI = FindAnyObjectByType<InventoryUI>();
+            if (!inventoryUI || !inventoryUI.inventory) { LighterLog("InventoryUI / inventory not found"); return false; }
+
+            int slot = SlotAtPoint(screenPosition);
+
+            // Fallback: UI raycast (also records what was under the pointer for debugging)
+            string hitNames = "";
+            if (slot < 0 && EventSystem.current)
+            {
+                var data = new PointerEventData(EventSystem.current) { position = screenPosition };
+                var results = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(data, results);
+                foreach (RaycastResult hit in results)
+                {
+                    hitNames += hit.gameObject.name + ", ";
+                    int found = inventoryUI.GetSlotIndex(hit.gameObject);
+                    if (found >= 0) { slot = found; break; }
+                }
+            }
+
+            if (slot < 0)
+            {
+                LighterLog("Press was not on any inventory slot (pointer=" + screenPosition + ", UI hit: " + hitNames + ")");
+                return false;
+            }
+            if (!inventoryUI.HasItemInSlot(slot)) { LighterLog("Slot " + slot + " is empty"); return false; }
+
+            Sprite icon = inventoryUI.inventory.slots[slot].icon;
+            bool match = icon && (icon == lighterIcon || icon.name == lighterIcon.name);
+            LighterLog("Slot " + slot + " icon='" + (icon ? icon.name : "null") +
+                       "' expected='" + lighterIcon.name + "' match=" + match);
+            return match;
+        }
+
+        private void LighterLog(string message)
+        {
+            if (debugLighter) Debug.Log("[Lighter] " + message, this);
+        }
+
+        // Runs before EventSystem (-1000) so we see the slot before the inventory hides the item.
+        [DefaultExecutionOrder(-5000)]
+        private sealed class LighterProbe : MonoBehaviour
+        {
+            public HatchDoorInteract owner;
+            private void Update() { if (owner) owner.ProbeLighterPress(); }
+        }
+        private LighterProbe probe;
+
+        private void ProbeLighterPress()
+        {
+            if (zoomView != ZoomView.Candles) return;
+            if (!ReadPointer(out Vector2 position, out bool down, out _)) return;
+            if (down) draggingLighter = IsLighterAt(position);
+        }
+
+        private void UpdateLighterDrag()
+        {
+            if (!probe) { probe = gameObject.AddComponent<LighterProbe>(); probe.owner = this; }
+            if (!ReadPointer(out Vector2 position, out bool down, out bool up)) return;
+
+            if (zoomView != ZoomView.Candles)
+            {
+                if (down) LighterLog("Ignored: you must be in the candle close-up (current view: " + zoomView + ")");
+                draggingLighter = false;
+                return;
+            }
+
+            if (up)
+            {
+                if (draggingLighter)
+                {
+                    bool hit = TryLightCandle(position);
+                    LighterLog("Released: hitCandle=" + hit + " progress=" + progress + "/" + lit.Length);
+                }
+                draggingLighter = false;
+            }
+        }
+
+        #endregion
 
         // Positions above the wicks in Candles.png, measured from its bottom left.
         private static readonly Vector2[] candlePositions = {
@@ -106,6 +243,37 @@ namespace Solution
         private const float ArtworkWidth = 941f;
         private const float ArtworkHeight = 1672f;
         private static readonly Vector2 flamePivot = new Vector2(.5f, .48f);
+
+        [Header("Flame animation")]
+        [SerializeField] private Sprite[] flameFrames;          // optional: your own flame sprite frames
+        [SerializeField, Min(1f)] private float flameFps = 12f;
+        [SerializeField, Min(.05f)] private float igniteDuration = .4f;
+
+        [Header("Candle sound")]
+        [SerializeField] private AudioClip candleLightClip;          // played when a candle is lit
+        [SerializeField, Range(0f, 1f)] private float candleLightVolume = 1f;
+        [SerializeField, Range(0f, .3f)] private float candleLightPitchVariation = .06f;
+        private AudioSource candleSpeaker;
+
+        private void PlayCandleLightSound()
+        {
+            if (!candleLightClip) return;
+            if (!candleSpeaker)
+            {
+                candleSpeaker = gameObject.AddComponent<AudioSource>();
+                candleSpeaker.playOnAwake = false;
+                candleSpeaker.spatialBlend = 0f; // 2D sound
+            }
+            candleSpeaker.pitch = 1f + Random.Range(-candleLightPitchVariation, candleLightPitchVariation);
+            candleSpeaker.PlayOneShot(candleLightClip, candleLightVolume);
+        }
+        private readonly float[] igniteTime = new float[6];
+
+        private static float EaseOutBack(float x)
+        {
+            const float c1 = 1.70158f, c3 = c1 + 1f;
+            return 1f + c3 * Mathf.Pow(x - 1f, 3) + c1 * Mathf.Pow(x - 1f, 2);
+        }
 
         [Header("Candle Puzzle")]
         public UnityEvent onCandlePuzzleSolved = new UnityEvent();
@@ -198,11 +366,15 @@ namespace Solution
                     float pulse = Mathf.Sin(t * (5.1f + i * .27f) + i * 2.4f);
                     RectTransform rectFlame = flame.rectTransform;
                     rectFlame.position = screenWick;
+                    float age = Mathf.Clamp01((t - igniteTime[i]) / igniteDuration);
+                    float grow = age < 1f ? EaseOutBack(age) : 1f;
                     rectFlame.sizeDelta = new Vector2(xAxis.magnitude * (1f + .035f * pulse),
-                        yAxis.magnitude * (1f + .09f * pulse + .06f * sway));
+                        yAxis.magnitude * (1f + .09f * pulse + .06f * sway)) * grow;
+                    if (flameFrames != null && flameFrames.Length > 0)
+                        flame.sprite = flameFrames[(int)(t * flameFps + i * 2) % flameFrames.Length];
                     rectFlame.localRotation = Quaternion.Euler(0, 0,
                         Mathf.Atan2(yAxis.y, yAxis.x) * Mathf.Rad2Deg - 90f + sway * 8f);
-                    flame.color = new Color(1f, 1f, 1f, (1f - fadeOverlay.alpha) * (.95f + .05f * pulse));
+                    flame.color = new Color(1f, 1f, 1f, (1f - fadeOverlay.alpha) * (.95f + .05f * pulse) * Mathf.Clamp01(age * 3f));
                     label.rectTransform.position += Vector3.up * fontSize * .8f;
                 }
                 label.fontSize = fontSize;
@@ -264,29 +436,29 @@ namespace Solution
             flameTexture.filterMode = FilterMode.Bilinear;
             Color glowColor = new Color(1f, .37f, .12f);
             for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float dx = (x + .5f) / size - flamePivot.x;
-                float dy = (y + .5f) / size - flamePivot.y;
-                float radiusSquared = dx * dx + (dy + .012f) * (dy + .012f);
-                float glow = .32f * Mathf.Exp(-radiusSquared * 32f)
-                    + .35f * Mathf.Exp(-radiusSquared * 220f);
-                float t = dy / .235f;
-                float core = 0f;
-                Color coreColor = Color.white;
-                if (t > 0f && t < 1f)
+                for (int x = 0; x < size; x++)
                 {
-                    float width = .032f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .48f)) * (1f - .46f * t);
-                    float distance = Mathf.Abs(dx - .012f * t * t) / Mathf.Max(width, .001f);
-                    core = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.72f, 1.18f, distance));
-                    coreColor = Color.Lerp(new Color(1f, .98f, .83f), new Color(1f, .61f, .26f),
-                        Mathf.Clamp01(distance * distance + .25f * t));
+                    float dx = (x + .5f) / size - flamePivot.x;
+                    float dy = (y + .5f) / size - flamePivot.y;
+                    float radiusSquared = dx * dx + (dy + .012f) * (dy + .012f);
+                    float glow = .32f * Mathf.Exp(-radiusSquared * 32f)
+                        + .35f * Mathf.Exp(-radiusSquared * 220f);
+                    float t = dy / .235f;
+                    float core = 0f;
+                    Color coreColor = Color.white;
+                    if (t > 0f && t < 1f)
+                    {
+                        float width = .032f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .48f)) * (1f - .46f * t);
+                        float distance = Mathf.Abs(dx - .012f * t * t) / Mathf.Max(width, .001f);
+                        core = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.72f, 1.18f, distance));
+                        coreColor = Color.Lerp(new Color(1f, .98f, .83f), new Color(1f, .61f, .26f),
+                            Mathf.Clamp01(distance * distance + .25f * t));
+                    }
+                    float alpha = core + glow * (1f - core);
+                    Color tint = Color.Lerp(glowColor, coreColor, core / Mathf.Max(alpha, .0001f));
+                    tint.a = alpha;
+                    flameTexture.SetPixel(x, y, tint);
                 }
-                float alpha = core + glow * (1f - core);
-                Color tint = Color.Lerp(glowColor, coreColor, core / Mathf.Max(alpha, .0001f));
-                tint.a = alpha;
-                flameTexture.SetPixel(x, y, tint);
-            }
             flameTexture.Apply(false, true);
             flameSprite = Sprite.Create(flameTexture, new Rect(0, 0, size, size), flamePivot,
                 100f, 0, SpriteMeshType.FullRect);
@@ -298,7 +470,20 @@ namespace Solution
             progress = 0;
         }
 
-        private bool PressCandle(Vector2 position)
+        // Lights the candle under screenPosition (called when the lighter is released on it).
+        public bool TryLightCandle(Vector2 screenPosition)
+        {
+            if (zoomView != ZoomView.Candles || fading || !sceneNavigation ||
+                !sceneNavigation.IsExploring || sceneNavigation.IsBusy)
+            {
+                LighterLog("Blocked: fading=" + fading + " isExploring=" + (sceneNavigation && sceneNavigation.IsExploring) +
+                           " isBusy=" + (sceneNavigation && sceneNavigation.IsBusy));
+                return false;
+            }
+            return LightCandleAt(screenPosition);
+        }
+
+        private bool LightCandleAt(Vector2 position)
         {
             if (CandlePuzzleSolved || Contains(undoButton.transform as RectTransform, position)) return false;
             Canvas root = centerBackgroundImage.canvas.rootCanvas;
@@ -312,14 +497,18 @@ namespace Solution
             for (int i = 0; i < digits.Length; i++)
             {
                 Vector2 offset = point - candlePositions[i];
-                if (Mathf.Abs(offset.x) > .083f || offset.y > .03f || offset.y < -.11f) continue;
+                if (Mathf.Abs(offset.x) > .10f || offset.y > .05f || offset.y < -.13f) continue;
                 if (lit[i]) return true;
                 if (!MatchesDirection(progress, i))
                 {
+                    LighterLog("Wrong candle " + i + " for step " + progress + " -> puzzle reset");
                     ResetCandles();
                     return true;
                 }
                 lit[i] = true;
+                igniteTime[i] = Time.unscaledTime;
+                PlayCandleLightSound();
+                LighterLog("Candle " + i + " lit");
                 progress++;
                 if (CandlePuzzleSolved)
                 {
@@ -328,6 +517,7 @@ namespace Solution
                 }
                 return true;
             }
+            LighterLog("Released outside every candle wick zone (x=" + point.x.ToString("0.00") + ", y=" + point.y.ToString("0.00") + ")");
             return false;
         }
 
@@ -345,7 +535,6 @@ namespace Solution
         {
             base.Initialize();
 
-            // ตั้งค่าเริ่มต้นให้เป็นรูป Sprite ฝาปิด
             if (roomBackgroundImage != null && closedHatchSprite != null)
             {
                 roomBackgroundImage.sprite = closedHatchSprite;
@@ -409,7 +598,7 @@ namespace Solution
                 !sceneNavigation.IsExploring || sceneNavigation.IsBusy || fading)
                 return false;
 
-            if (zoomView == ZoomView.Candles) return PressCandle(screenPosition);
+            if (zoomView == ZoomView.Candles) return false; // must drag the lighter from inventory
 
             if (zoomView == ZoomView.Board)
             {
@@ -585,7 +774,7 @@ namespace Solution
             while (elapsed < .12f)
             {
                 float t = Mathf.Clamp01(elapsed / .12f);
-                rt.localScale = Vector3.one * Mathf.Lerp(.55f, 1.06f, 1f - (1f-t)*(1f-t));
+                rt.localScale = Vector3.one * Mathf.Lerp(.55f, 1.06f, 1f - (1f - t) * (1f - t));
                 elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
@@ -674,25 +863,22 @@ namespace Solution
             if (!CandlePuzzleSolved || isOpened) return;
             isOpened = true;
 
-            // สลับ Sprite ของพื้นหลังเป็นรูปฝาเปิดทันที
             if (roomBackgroundImage != null && openHatchSprite != null)
             {
                 roomBackgroundImage.sprite = openHatchSprite;
             }
 
-            // เล่นเสียงเปิดฝา (ถ้ามี)
             if (openSound != null)
             {
                 openSound.Play();
             }
 
-            // ปิดการรับการแตะตรงฝา ไม่ให้แตะซ้ำ
             if (hatchTouchZone != null)
             {
                 hatchTouchZone.raycastTarget = false;
             }
 
-            Debug.Log("แตะเปิดฝาทางลงใต้ดินแล้ว!");
+            Debug.Log("???????????????!");
             OnHatchOpened?.Invoke();
             ChapterDialogue.Show("S04_PAT_06", "S04_PAT_07");
         }
