@@ -11,7 +11,7 @@ public class DontDestroy : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == "Scene6")
+        if (scene.name == "Scene 6")
         {
             Destroy(gameObject);
         }
