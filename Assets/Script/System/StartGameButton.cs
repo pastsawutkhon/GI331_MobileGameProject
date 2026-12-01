@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 namespace Solution
@@ -12,6 +13,9 @@ namespace Solution
         {
             if (isTransitioning || string.IsNullOrEmpty(destinationScene)) return;
             isTransitioning = true;
+
+            PlayerPrefs.SetInt("GameCompleted", 0);
+            PlayerPrefs.Save();
 
             SceneEntranceFade.Begin(destinationScene, null, false);
         }

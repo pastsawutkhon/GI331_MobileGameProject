@@ -12,6 +12,8 @@ public class RollingText : MonoBehaviour
 
     public string mainMenuScene = "MainMenu";
 
+    public static bool CameFromCredit = false;
+
     private void Start()
     {
         rectTransform = GetComponent<RectTransform>();
@@ -38,11 +40,29 @@ public class RollingText : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(40f);
 
+        GoToMainMenu();
+    }
+
+    public void SkipCredit()
+    {
+        if (!isRolling) return;
+
+        StopAllCoroutines();
+        GoToMainMenu();
+    }
+
+    private void GoToMainMenu()
+    {
         isRolling = false;
 
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        CameFromCredit = true;
+
+        PlayerPrefs.SetInt("GameCompleted", 1);
+        PlayerPrefs.Save();
 
         SceneManager.LoadScene(mainMenuScene);
     }
