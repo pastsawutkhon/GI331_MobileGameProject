@@ -2110,11 +2110,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuCreditCheck
   UI_ToClose: {fileID: 1484315269}
   candle1: {fileID: 507081186}
-  candle1Lit: {fileID: 21300000, guid: e413a30b8fcb3314eb28ccf46f859c05, type: 3}
-  candle1BurntOut: {fileID: 21300000, guid: fa29f5a23c7f2ff4faa815dc6ca9ace9, type: 3}
+  candle1Lit: {fileID: 21300000, guid: fa29f5a23c7f2ff4faa815dc6ca9ace9, type: 3}
+  candle1BurntOut: {fileID: 21300000, guid: e413a30b8fcb3314eb28ccf46f859c05, type: 3}
   candle2: {fileID: 1541461138}
-  candle2Unused: {fileID: 21300000, guid: fa29f5a23c7f2ff4faa815dc6ca9ace9, type: 3}
-  candle2Lit: {fileID: 21300000, guid: 72917d78b56a60e46bfb39dd49dd18a4, type: 3}
+  candle2Unused: {fileID: 21300000, guid: 72917d78b56a60e46bfb39dd49dd18a4, type: 3}
+  candle2Lit: {fileID: 21300000, guid: fa29f5a23c7f2ff4faa815dc6ca9ace9, type: 3}
 --- !u!1 &692184533
 GameObject:
   m_ObjectHideFlags: 0

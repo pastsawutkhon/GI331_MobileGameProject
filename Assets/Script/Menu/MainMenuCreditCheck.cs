@@ -7,16 +7,23 @@ public class MainMenuCreditCheck : MonoBehaviour
 
     [Header("Candle 1 (Chapter 1)")]
     public Image candle1;
-    public Sprite candle1Lit;       // เทียนติด (ก่อนจบเกม)
-    public Sprite candle1BurntOut;  // เทียนมอด (หลังจบเอนดิ้ง)
+    public Sprite candle1Lit;
+    public Sprite candle1BurntOut;
 
     [Header("Candle 2 (Chapter 2)")]
     public Image candle2;
-    public Sprite candle2Unused;    // เทียนใหม่ ยังไม่ใช้ (ก่อนจบเกม)
-    public Sprite candle2Lit;       // เทียนติด (หลังจบเอนดิ้ง)
+    public Sprite candle2Unused;
+    public Sprite candle2Lit;
 
     private void Start()
     {
+        // ถ้าไม่ได้กลับมาจากเครดิต = เปิดเกมใหม่ -> รีเซ็ตเป็นสถานะเริ่มต้น
+        if (!RollingText.CameFromCredit)
+        {
+            PlayerPrefs.SetInt("GameCompleted", 0);
+            PlayerPrefs.Save();
+        }
+
         bool isCompleted = PlayerPrefs.GetInt("GameCompleted", 0) == 1;
 
         if (candle1 != null)
@@ -32,5 +39,13 @@ public class MainMenuCreditCheck : MonoBehaviour
 
             RollingText.CameFromCredit = false;
         }
+    }
+
+    [ContextMenu("Reset GameCompleted")]
+    private void ResetGameCompleted()
+    {
+        PlayerPrefs.SetInt("GameCompleted", 0);
+        PlayerPrefs.Save();
+        Debug.Log("Reset แล้ว");
     }
 }
