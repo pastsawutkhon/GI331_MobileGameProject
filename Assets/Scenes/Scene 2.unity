@@ -4082,7 +4082,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2044719286}
-  - component: {fileID: 2044719288}
   - component: {fileID: 2044719287}
   m_Layer: 0
   m_Name: PressAndDrag
@@ -4120,19 +4119,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Solution.InventoryPressAndDrag
   inputActions: {fileID: -944628639613478452, guid: 230d16a86e393a04191ba5705d092c79, type: 3}
   inventoryUI: {fileID: 897511764}
---- !u!114 &2044719288
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2044719285}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a5b838679a74371409e2ac8b14bcb7b1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Solution.PressAndDragBase
-  inputActions: {fileID: -944628639613478452, guid: 230d16a86e393a04191ba5705d092c79, type: 3}
 --- !u!1 &2052474021
 GameObject:
   m_ObjectHideFlags: 0
