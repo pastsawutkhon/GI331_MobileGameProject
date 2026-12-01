@@ -1653,8 +1653,8 @@ RectTransform:
   - {fileID: 897511763}
   m_Father: {fileID: 1823972688}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.03671706}
-  m_AnchorMax: {x: 1, y: 0.9492441}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 0.96623933}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4133,6 +4133,73 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Solution.PressAndDragBase
   inputActions: {fileID: -944628639613478452, guid: 230d16a86e393a04191ba5705d092c79, type: 3}
+--- !u!1 &2052474021
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2052474023}
+  - component: {fileID: 2052474022}
+  m_Layer: 0
+  m_Name: HintManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2052474022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052474021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f481406be931304fb4075cddea1e3dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Solution.SceneHints
+  hints:
+  - name: "\u0E42\u0E19\u0E4A\u0E15\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E23\u0E2B\u0E31\u0E2A\u0E21\u0E2D\u0E2A"
+    hasAll: []
+    hasNone:
+    - Morse Reference Note
+    hint: "\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E08\u0E30\u0E21\u0E35
+      \u0E1A\u0E32\u0E07\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2D\u0E22\u0E39\u0E48\u0E02\u0E49\u0E32\u0E07\u0E43\u0E19"
+  - name: "\u0E23\u0E2B\u0E31\u0E2A\u0E21\u0E2D\u0E2A"
+    hasAll:
+    - Morse Reference Note
+    hasNone: []
+    hint: '0 = - - - - -     1 = . - - - -
+
+      2 = . . - - -     3 = . . . - -
+
+      4
+      = . . . . -     5 = . . . . .
+
+      6 = - . . . .     7 = - - . . .
+
+      8
+      = - - - . .     9 = - - - - .'
+  fallbackHint: 
+--- !u!4 &2052474023
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052474021}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 607.6262, y: 1389, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2061194400
 GameObject:
   m_ObjectHideFlags: 0
@@ -4425,3 +4492,4 @@ SceneRoots:
   - {fileID: 1281652260}
   - {fileID: 1733879529}
   - {fileID: 802107395}
+  - {fileID: 2052474023}
