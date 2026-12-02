@@ -341,7 +341,7 @@ GameObject:
   - component: {fileID: 402850266}
   m_Layer: 0
   m_Name: Image_InventTest
-  m_TagString: Untagged
+  m_TagString: HideOnCapture
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1684,7 +1684,7 @@ GameObject:
   - component: {fileID: 897511764}
   m_Layer: 5
   m_Name: Inventory
-  m_TagString: Untagged
+  m_TagString: HideOnCapture
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

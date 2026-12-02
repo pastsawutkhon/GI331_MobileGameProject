@@ -6,6 +6,7 @@ TagManager:
   tags:
   - DropTarget
   - DropTarget2
+  - HideOnCapture
   layers:
   - Default
   - TransparentFX

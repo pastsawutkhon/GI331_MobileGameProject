@@ -372,7 +372,7 @@ GameObject:
   - component: {fileID: 269924251}
   m_Layer: 5
   m_Name: Image_InventTest
-  m_TagString: Untagged
+  m_TagString: HideOnCapture
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -393,7 +393,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 1.2033, y: -278}
+  m_AnchoredPosition: {x: 1.2033081, y: -278}
   m_SizeDelta: {x: 78.3406, y: 1000}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &269924251
@@ -1218,6 +1218,10 @@ PrefabInstance:
     - target: {fileID: 8037579095292941465, guid: 332864347bcb6ef4280c21c78ab774af, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8037579095292941465, guid: 332864347bcb6ef4280c21c78ab774af, type: 3}
+      propertyPath: m_TagString
+      value: HideOnCapture
       objectReference: {fileID: 0}
     - target: {fileID: 8358914404919763252, guid: 332864347bcb6ef4280c21c78ab774af, type: 3}
       propertyPath: m_Spacing

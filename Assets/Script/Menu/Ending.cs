@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class Ending : MonoBehaviour
 {
-    [SerializeField] private GameObject showFamUI;
+    [SerializeField] private GameObject showFamUI1;
+    [SerializeField] private GameObject showFamUI2;
+    [SerializeField] private GameObject showFamUI3;
     [SerializeField] private GameObject[] uiEnding;
 
 
@@ -12,12 +14,28 @@ public class Ending : MonoBehaviour
         
     }
 
-    public void ShowFamEnding()
+    public void ShowFamEnding1()
     {
         foreach (GameObject obj in uiEnding)
             if (obj != null) obj.SetActive(false);
 
-        showFamUI.SetActive(true);
+        showFamUI1.SetActive(true);
+    }
+
+    public void ShowFamEnding2()
+    {
+        foreach (GameObject obj in uiEnding)
+            if (obj != null) obj.SetActive(false);
+
+        showFamUI2.SetActive(true);
+    }
+
+    public void ShowFamEnding3()
+    {
+        foreach (GameObject obj in uiEnding)
+            if (obj != null) obj.SetActive(false);
+
+        showFamUI3.SetActive(true);
     }
 
     public void Back()
@@ -25,6 +43,8 @@ public class Ending : MonoBehaviour
         foreach (GameObject obj in uiEnding)
             if (obj != null) obj.SetActive(true);
 
-        showFamUI.SetActive(false);
+        showFamUI1.SetActive(false);
+        showFamUI2.SetActive(false);
+        showFamUI3.SetActive(false);
     }
 }
