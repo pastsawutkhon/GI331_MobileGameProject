@@ -669,6 +669,7 @@ MonoBehaviour:
   reaching: {fileID: 21300000, guid: 01e3e4e1e8514b8382eb0a71923b87c0, type: 3}
   tunnelBrother: {fileID: 21300000, guid: 1569466af8ba46cfbc21dcb764fcea0c, type: 3}
   roomAmbience: {fileID: 8300000, guid: f8d05122e04e431089e4dfcfea7c5a3a, type: 3}
+  shoeShadowMaterial: {fileID: 2100000, guid: 86681e1bd1b147d42839792aa961615a, type: 2}
   tunnelAmbience: {fileID: 8300000, guid: 9d7f2e5b9ca548ef802faf65db34b094, type: 3}
   brother: {fileID: 21300000, guid: 799d56325c6c435bb800592aca48a7e6, type: 3}
   sdIcon: {fileID: 21300000, guid: 1f1b6e73fc144c20948a6cc549e7c63a, type: 3}
