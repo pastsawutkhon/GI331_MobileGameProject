@@ -43,6 +43,8 @@ namespace Solution
         private AudioSource ambience;
         private AudioSource speaker;
         private Image darkness;
+        [SerializeField] private Material shoeShadowMaterial;
+        private RawImage shoeShadow;
 
         [SerializeField] private Sprite brother;
         [SerializeField] private Sprite sdIcon;
@@ -99,6 +101,13 @@ namespace Solution
             card = TapArea("SD card on evidence wall", room,
                 .78f, .431f, .92f, .54f, TakeCard);
 
+            shoeShadow = new GameObject("Shadow under shoes", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            shoeShadow.transform.SetParent(room, false);
+            shoeShadow.material = shoeShadowMaterial;
+            shoeShadow.color = new Color(.035f, .025f, .02f, .72f);
+            shoeShadow.raycastTarget = false;
+            shoeShadow.gameObject.SetActive(false);
+
             brotherImage = ImageAt("ธีรวัฒน์", room, brother,
                 .44f, .04f, .98f, .82f);
             brotherImage.preserveAspect = true;
@@ -110,9 +119,11 @@ namespace Solution
             exit.raycastTarget = false;
             exit.gameObject.SetActive(false);
 
-            tool = ImageAt("Screwdriver on floor", room, screwdriver,
-                .12f, .38f, .31f, .47f);
-            tool.preserveAspect = true;
+            tool = ImageAt("Screwdriver on shelf", room, null, .045f, .498f, .278f, .585f);
+            tool.color = Color.clear;
+            var shelfTool = ImageAt("Rusty screwdriver", tool.transform, screwdriver, .23f, .04f, .77f, .95f);
+            shelfTool.preserveAspect = true;
+            shelfTool.rectTransform.localRotation = Quaternion.Euler(0, 0, -37);
             Click(tool, PickUpScrewdriver);
             tool.gameObject.SetActive(false);
 
@@ -348,7 +359,7 @@ namespace Solution
 
             if (!finishedVideo)
             {
-                Say("ในคลิป กล้องไล่ผ่านใบหน้าบนบอร์ด ก่อนหยุดที่อุโมงค์มืด");
+                Say("หลังภาพใบหน้าที่ถูกขีดกากบาท ธีรวัฒน์กำลังคุยกับคนสวมผ้าคลุมดำ เขาหันมาแย่งกล้อง แล้วภาพก็ตัดไป");
                 yield return new WaitForSecondsRealtime(2.5f);
             }
 
@@ -390,7 +401,7 @@ namespace Solution
             inventoryUI.gameObject.SetActive(true);
             tool.gameObject.SetActive(true);
 
-            Say("ข้างฝาท่อมีไขควงขึ้นสนิมตกอยู่");
+            Say("มีไขควงขึ้นสนิมวางอยู่บนชั้นด้านซ้าย");
             stage = Stage.FindTool;
         }
 
@@ -503,18 +514,40 @@ namespace Solution
             return true;
         }
 
+        // Position each full-body pose from the sole upward. PreserveAspect uses the
+        // bottom pivot too, so changing the screen ratio cannot center the shoes off the floor.
+        private void StandInTunnel(Sprite pose, float x, float floorY, float height)
+        {
+            var figure = brotherImage.rectTransform;
+            figure.pivot = new Vector2(.5f, 0);
+            figure.localScale = Vector3.one;
+            Position(figure, picture.transform, x - .35f, floorY, x + .35f, floorY + height);
+            brotherImage.sprite = pose;
+            brotherImage.gameObject.SetActive(true);
+
+            // The rear shoe sits slightly higher in perspective than the forward heel.
+            Position(shoeShadow.rectTransform, picture.transform,
+                x - height * .41f, floorY - height * .018f,
+                x + height * .41f, floorY + height * .088f);
+            shoeShadow.gameObject.SetActive(true);
+        }
+
         private IEnumerator Chase()
         {
             exit.gameObject.SetActive(false);
-            brotherImage.gameObject.SetActive(false);
-
-            picture.sprite = tunnel;
+            picture.sprite = reverseTunnel;
+            StandInTunnel(leftStep, .373f, .565f, .105f);
             ambience.clip = tunnelAmbience;
             ambience.Play();
 
             Say("ธีรภัทรวิ่งฝ่าน้ำขัง เสียงฝีเท้ายังไล่ตามมา");
 
             yield return Shake(1.5f);
+            yield return Eyelids(true);
+            picture.sprite = tunnel;
+            brotherImage.gameObject.SetActive(false);
+            shoeShadow.gameObject.SetActive(false);
+            yield return Eyelids(false);
             Say("");
 
             yield return ChapterDialogue.Sequence("S06_PAT_06");
@@ -523,25 +556,18 @@ namespace Solution
 
             yield return FadeLight(1, .19f);
             picture.sprite = reverseTunnel;
-            yield return FadeLight(.28f, .2f);
-            yield return new WaitForSecondsRealtime(.46f);
-            yield return FadeLight(1, .14f);
-
-            var figure = brotherImage.rectTransform;
-            figure.localScale = Vector3.one;
-            Position(figure, picture.transform, .30f, .19f, .70f, .74f);
-            brotherImage.sprite = leftStep;
-            brotherImage.gameObject.SetActive(true);
-            yield return FadeLight(.15f, .16f);
+            StandInTunnel(leftStep, .40f, .445f, .29f);
+            yield return FadeLight(.15f, .2f);
             yield return new WaitForSecondsRealtime(.85f);
             yield return Eyelids(true);
-            figure.localScale = Vector3.one * 1.55f;
+            StandInTunnel(rightStep, .455f, .255f, .565f);
             speaker.PlayOneShot(nearStep, .65f);
-            brotherImage.sprite = rightStep;
             yield return Eyelids(false);
             yield return new WaitForSecondsRealtime(.83f);
             yield return Eyelids(true);
-            figure.localScale = Vector3.one;
+            shoeShadow.gameObject.SetActive(false);
+            var figure = brotherImage.rectTransform;
+            figure.pivot = new Vector2(.5f, .5f);
             Position(figure, picture.transform, -.16f, -.19f, 1.16f, 1.02f);
             brotherImage.sprite = reaching;
             speaker.PlayOneShot(nearStep);
