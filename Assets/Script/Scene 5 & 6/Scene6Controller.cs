@@ -34,6 +34,11 @@ namespace Solution
         [SerializeField] private AudioClip roomAmbience;
         [SerializeField] private AudioClip tunnelAmbience;
 
+        [SerializeField] private Sprite leftStep;
+        [SerializeField] private Sprite rightStep;
+        [SerializeField] private Sprite reaching;
+        private RectTransform upperLid, lowerLid;
+
         private const float AmbienceVolume = .52f;
         private AudioSource ambience;
         private AudioSource speaker;
@@ -41,7 +46,6 @@ namespace Solution
 
         [SerializeField] private Sprite brother;
         [SerializeField] private Sprite sdIcon;
-        [SerializeField] private Sprite grate;
         [SerializeField] private Sprite screwdriver;
         [SerializeField] private VideoPlayer player;
 
@@ -100,20 +104,23 @@ namespace Solution
             brotherImage.preserveAspect = true;
             brotherImage.gameObject.SetActive(false);
 
-            exit = ImageAt("Drain cover", room, grate,
-                .22f, .02f, .50f, .075f);
-            Click(exit, EnterSewer);
+            exit = ImageAt("Drain cover", room, null, .10f, .25f, .52f, .36f);
+            exit.color = Color.clear;
+            exit.gameObject.AddComponent<DrainCoverDropTarget>().Story = this;
             exit.raycastTarget = false;
             exit.gameObject.SetActive(false);
 
             tool = ImageAt("Screwdriver on floor", room, screwdriver,
-                .12f, .355f, .31f, .445f);
+                .12f, .38f, .31f, .47f);
             tool.preserveAspect = true;
             Click(tool, PickUpScrewdriver);
             tool.gameObject.SetActive(false);
 
             darkness = ImageAt("Room lighting", room, null, 0, 0, 1, 1);
             SetDarkness(0);
+            upperLid = ImageAt("Upper eyelid", room, null, 0, 1, 1, 1).rectTransform;
+            lowerLid = ImageAt("Lower eyelid", room, null, 0, 0, 1, 0).rectTransform;
+            upperLid.GetComponent<Image>().color = lowerLid.GetComponent<Image>().color = Color.black;
 
             shade = ImageAt("Dialogue backing", room, null,
                 .04f, .77f, .96f, .96f);
@@ -366,7 +373,14 @@ namespace Solution
 
             yield return new WaitForSecondsRealtime(.34f);
             yield return FadeLight(.25f, .14f);
-            yield return Shake(.85f);
+            yield return new WaitForSecondsRealtime(.72f);
+            yield return Eyelids(true);
+            brotherImage.sprite = rightStep;
+            brotherImage.rectTransform.localScale = Vector3.one * 1.18f;
+            speaker.PlayOneShot(nearStep, .65f);
+            exit.gameObject.SetActive(true);
+            yield return Eyelids(false);
+            yield return new WaitForSecondsRealtime(.68f);
 
             yield return ChapterDialogue.Sequence(
                 "S06_WAT_01", "S06_PAT_04", "S06_PAT_05"
@@ -374,7 +388,6 @@ namespace Solution
 
             picture.transform.SetAsFirstSibling();
             inventoryUI.gameObject.SetActive(true);
-            exit.gameObject.SetActive(true);
             tool.gameObject.SetActive(true);
 
             Say("ข้างฝาท่อมีไขควงขึ้นสนิมตกอยู่");
@@ -386,10 +399,28 @@ namespace Solution
             cleanPaper.SetFloat("_CardRemoved", 0f);
             picture.sprite = stairwell;
 
-            Position(exit.rectTransform, picture.transform,
-                .14f, .24f, .50f, .34f);
+            brotherImage.sprite = leftStep;
 
             brotherImage.gameObject.SetActive(true);
+        }
+
+        private IEnumerator Eyelids(bool closing)
+        {
+            float duration = closing ? .13f : .19f;
+            for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+            {
+                float amount = Mathf.SmoothStep(0, 1, t / duration);
+                SetEyelids(closing ? amount : 1 - amount);
+                yield return null;
+            }
+            SetEyelids(closing ? 1 : 0);
+            if (closing) yield return null;
+        }
+
+        private void SetEyelids(float amount)
+        {
+            upperLid.anchorMin = new Vector2(0, 1 - .61f * amount);
+            lowerLid.anchorMax = new Vector2(1, .4f * amount);
         }
 
         private void SetDarkness(float alpha)
@@ -457,17 +488,19 @@ namespace Solution
             stage = Stage.Escape;
             exit.raycastTarget = true;
 
-            Say("เก็บไขควงแล้ว แตะฝาท่อเพื่อหนี");
+            Say("ลากไขควงจากช่องเก็บของไปงัดฝาท่อ");
         }
 
-        private void EnterSewer()
+        public bool TryOpenDrain(InventoryUI inventory, int slotIndex)
         {
-            if (stage != Stage.Escape ||
-                !inventoryUI.inventory.HasItem(ScrewdriverName, 1))
-                return;
+            if (stage != Stage.Escape || inventory != inventoryUI ||
+                !inventory.HasItemInSlot(slotIndex) ||
+                inventory.inventory.slots[slotIndex].itemName != ScrewdriverName)
+                return false;
 
             stage = Stage.Chase;
             StartCoroutine(Chase());
+            return true;
         }
 
         private IEnumerator Chase()
@@ -494,43 +527,25 @@ namespace Solution
             yield return new WaitForSecondsRealtime(.46f);
             yield return FadeLight(1, .14f);
 
-            brotherImage.sprite = tunnelBrother;
-
             var figure = brotherImage.rectTransform;
-
-            Position(figure, picture.transform, .30f, .24f, .70f, .76f);
-            brotherImage.gameObject.SetActive(true);
-
-            yield return new WaitForSecondsRealtime(.35f);
-            yield return FadeLight(.15f, .16f);
-
-            speaker.PlayOneShot(footsteps, .75f);
-
-            for (float t = 0; t < 2.35f; t += Time.unscaledDeltaTime)
-            {
-                float approach = t / 2.35f;
-
-                figure.localScale = Vector3.one * Mathf.Lerp(1, 1.78f, approach);
-
-                figure.anchoredPosition = new Vector2(
-                    Mathf.Sin(t * 5) * .005f,
-                    -.065f * approach + .004f * Mathf.Cos(t * 10)
-                ) * picture.rectTransform.rect.size;
-
-                yield return null;
-            }
-
-            yield return FadeLight(1, .12f);
-
             figure.localScale = Vector3.one;
-
-            Position(figure, picture.transform, -.26f, -.64f, 1.26f, 1.02f);
-
-            yield return new WaitForSecondsRealtime(.4f);
-
+            Position(figure, picture.transform, .30f, .19f, .70f, .74f);
+            brotherImage.sprite = leftStep;
+            brotherImage.gameObject.SetActive(true);
+            yield return FadeLight(.15f, .16f);
+            yield return new WaitForSecondsRealtime(.85f);
+            yield return Eyelids(true);
+            figure.localScale = Vector3.one * 1.55f;
+            speaker.PlayOneShot(nearStep, .65f);
+            brotherImage.sprite = rightStep;
+            yield return Eyelids(false);
+            yield return new WaitForSecondsRealtime(.83f);
+            yield return Eyelids(true);
+            figure.localScale = Vector3.one;
+            Position(figure, picture.transform, -.16f, -.19f, 1.16f, 1.02f);
+            brotherImage.sprite = reaching;
             speaker.PlayOneShot(nearStep);
-
-            yield return FadeLight(.12f, .1f);
+            yield return Eyelids(false);
             yield return new WaitForSecondsRealtime(.65f);
 
             yield return ChapterDialogue.Sequence(
@@ -607,14 +622,9 @@ namespace Solution
         {
             black.color = Color.clear;
 
-            var figure = brotherImage.rectTransform;
-
-            for (float t = 0; t < .34f; t += Time.unscaledDeltaTime)
-            {
-                float approach = t / .34f;
-                figure.localScale = Vector3.one * (1 + .7f * approach * approach);
-                yield return null;
-            }
+            yield return Eyelids(true);
+            brotherImage.rectTransform.localScale = Vector3.one * 1.16f;
+            yield return Eyelids(false);
 
             speaker.PlayOneShot(metalDrop);
 

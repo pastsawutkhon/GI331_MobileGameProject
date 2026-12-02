@@ -664,12 +664,14 @@ MonoBehaviour:
   tapePeel: {fileID: 8300000, guid: 6449c57f95d04e0390a500d731abb172, type: 3}
   cardInsert: {fileID: 8300000, guid: 8fe884d541ea4faa86ca8a09858c067c, type: 3}
   nearStep: {fileID: 8300000, guid: 5e149fa8af6d4f1ba8a4ce534a11d8d5, type: 3}
+  leftStep: {fileID: 21300000, guid: d4874ad914544182a076c28eaeda24e8, type: 3}
+  rightStep: {fileID: 21300000, guid: cccb621115674e41a7b4c942359f4123, type: 3}
+  reaching: {fileID: 21300000, guid: 01e3e4e1e8514b8382eb0a71923b87c0, type: 3}
   tunnelBrother: {fileID: 21300000, guid: 1569466af8ba46cfbc21dcb764fcea0c, type: 3}
   roomAmbience: {fileID: 8300000, guid: f8d05122e04e431089e4dfcfea7c5a3a, type: 3}
   tunnelAmbience: {fileID: 8300000, guid: 9d7f2e5b9ca548ef802faf65db34b094, type: 3}
   brother: {fileID: 21300000, guid: 799d56325c6c435bb800592aca48a7e6, type: 3}
   sdIcon: {fileID: 21300000, guid: 1f1b6e73fc144c20948a6cc549e7c63a, type: 3}
-  grate: {fileID: 21300000, guid: e27a066071394bfdb3a288a5fc5a1adf, type: 3}
   screwdriver: {fileID: 21300000, guid: 0fe8a159469347558c3a5d9a22ce7bcf, type: 3}
   player: {fileID: 1547859749}
 --- !u!1 &462812889
