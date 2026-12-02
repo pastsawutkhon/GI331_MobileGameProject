@@ -79,6 +79,11 @@ namespace Solution
         private void LateUpdate()
         {
             UpdateLighterDrag();
+            if (pendingHatchSpeech && sceneNavigation && sceneNavigation.CurrentView == -1 && !sceneNavigation.IsBusy && !fading)
+            {
+                pendingHatchSpeech = false;
+                ChapterDialogue.Show("S04_PAT_06", "S04_PAT_07");
+            }
             UpdateTouchHints();
             UpdateCandleNumbers();
             if (zoomView != ZoomView.Paper || !centerBackgroundImage || !paperCloseUp) return;
@@ -673,9 +678,11 @@ namespace Solution
             fadeOverlay.blocksRaycasts = false;
             fading = false;
             if (nextView == ZoomView.Room) sceneNavigation.SetInteractionLocked(false);
+            if (nextView == ZoomView.Paper) ChapterDialogue.Show("S04_PAT_hintForCandle");
             if (nextView == ZoomView.Candles) ChapterDialogue.Show("S04_PAT_05");
         }
 
+        private bool pendingHatchSpeech;
         private void UpdateTouchHints()
         {
             bool night = nightVisionCamera && nightVisionCamera.IsCameraActive &&
@@ -686,7 +693,7 @@ namespace Solution
                 zoomView == ZoomView.Room && centerBackgroundImage && centerBackgroundImage.isActiveAndEnabled;
             bool center = room && sceneNavigation.CurrentView == 0;
             bool right = room && sceneNavigation.CurrentView == 1;
-            bool visible = night && (document || center || right) && fingerprintSprite && fingerprintShader;
+            bool visible = (!document || (ChapterDialogue.HasPlayed("S04_PAT_02") && !ChapterDialogue.Reading)) && night && (document || center || right) && fingerprintSprite && fingerprintShader;
             if (!visible)
             {
                 if (hintCanvas && hintCanvas.gameObject.activeSelf) hintCanvas.gameObject.SetActive(false);
@@ -880,7 +887,7 @@ namespace Solution
 
             Debug.Log("???????????????!");
             OnHatchOpened?.Invoke();
-            ChapterDialogue.Show("S04_PAT_06", "S04_PAT_07");
+            pendingHatchSpeech = true;
         }
     }
 }

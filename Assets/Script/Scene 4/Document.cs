@@ -283,6 +283,7 @@ public class Document : PressAndDragBase
 
     public void CloseDocument()
     {
+        if (itemName == CarriedDocumentName && !firstCloseDone && (!Solution.ChapterDialogue.HasPlayed("S04_PAT_02") || Solution.ChapterDialogue.Reading)) return;
         if (!isOpen) return;
         isOpen = false;
         ToggleEnvelopeAnimation(false);

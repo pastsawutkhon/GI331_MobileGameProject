@@ -67,7 +67,7 @@ namespace Solution
             }
         }
 
-        private bool Ready => !leaving && locker != null && locker.IsUnlocked && inventory != null &&
+        private bool Ready => ChapterDialogue.HasPlayed("S02_PAT_03") && !ChapterDialogue.Reading && !leaving && locker != null && locker.IsUnlocked && inventory != null &&
             inventory.HasItem("Patient Binder", 1) && inventory.HasItem("Lighter", 1);
 
         private void Update()

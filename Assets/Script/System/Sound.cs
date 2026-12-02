@@ -18,6 +18,8 @@ public class Sound : MonoBehaviour
     const float MinVol = 0.0001f;  // = -80 dB
 
     // static = ค่าเดียวใช้ร่วมกันทุกซีน ไม่หายตอนโหลดซีนใหม่
+    public static float MusicGain => musicMuted ? 0 : musicVol;
+    public static float EffectsGain => sfxMuted ? 0 : sfxVol;
     static float musicVol = 1f;
     static float sfxVol = 1f;
     static bool musicMuted = false;

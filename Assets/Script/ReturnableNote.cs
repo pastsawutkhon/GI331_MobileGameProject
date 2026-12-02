@@ -13,7 +13,30 @@ namespace Solution
         public Image PaperImage => paper;
         public GameObject NightVisionMark => nightVisionMark;
         private InventoryUI inventoryView;
-        private bool collected;
+        private bool collected, retired;
+
+        internal System.Collections.IEnumerator Retire()
+        {
+            var icon = collected ? CurrentPaperView() : null;
+            retired = true;
+            if (nightVisionMark) nightVisionMark.SetActive(false);
+            if (!icon) yield break;
+            Material original = icon.material;
+            var dissolve = new Material(Resources.Load<Shader>("PaperDissolve"));
+            icon.material = dissolve;
+            for (float t = 0; t < 0.95f; t += Time.unscaledDeltaTime)
+            {
+                dissolve.SetFloat("_Progress", Mathf.SmoothStep(0, 1, t / .95f));
+                yield return null;
+            }
+            icon.material = original;
+            Destroy(dissolve);
+            var bag = inventoryView.inventory;
+            for (int i = 0; i < bag.slots.Count; i++)
+                if (bag.slots[i].itemName == ItemName) { bag.UseItem(i); break; }
+            icon.canvasRenderer.SetAlpha(1);
+            collected = false;
+        }
         private DeskBoxInspection hidingPlace;
         private Image containerView;
         internal int ContainerPosition { get; private set; }
@@ -31,12 +54,13 @@ namespace Solution
             if (paperShadow != null) paperShadow.enabled = false;
         }
 
-        internal bool IsHiddenIn(DeskBoxInspection box) => hidingPlace == box && !collected;
+        internal bool IsHiddenIn(DeskBoxInspection box) => hidingPlace == box && !retired && !collected;
         internal void SetContainerView(Image view) => containerView = view;
 
         internal void CollectFromContainer(DeskBoxInspection box)
         {
             if (!IsHiddenIn(box) || !TryCollect()) return;
+            if (nightVisionMark) nightVisionMark.GetComponent<PaperHandprintAttachment>()?.RefreshAttachment();
             if (containerView != null) containerView.gameObject.SetActive(false);
         }
 
@@ -47,7 +71,8 @@ namespace Solution
                 var page = viewer.transform.Find("Inspection Backdrop/Paper");
                 if (page != null) return page.GetComponent<Image>();
             }
-            if (!collected) return hidingPlace != null ? containerView : paper;
+            if (retired) return null;
+            if (!collected) return containerView ? containerView : hidingPlace ? hidingPlace.GetComponent<Image>() : paper;
             if (inventoryView == null) inventoryView = FindFirstObjectByType<InventoryUI>();
             if (inventoryView == null || inventoryView.inventory == null) return null;
             for (int i = 0; i < inventoryView.inventory.slots.Count && i < inventoryView.slotImages.Length; i++)
@@ -69,7 +94,7 @@ namespace Solution
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (collected || IsInspecting || eventData.button != PointerEventData.InputButton.Left) return;
+            if (retired || hidingPlace || collected || IsInspecting || eventData.button != PointerEventData.InputButton.Left) return;
             TryCollect();
         }
 
@@ -102,7 +127,7 @@ namespace Solution
 
         private bool TryReturn(InventoryUI ui, int index)
         {
-            if (!collected || IsInspecting || !ui.HasItemInSlot(index)
+            if (retired || !collected || IsInspecting || !ui.HasItemInSlot(index)
                 || ui.inventory.slots[index].itemName != ItemName) return false;
             ui.UseSlot(index);
             SetCollected(false);

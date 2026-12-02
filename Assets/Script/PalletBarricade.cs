@@ -59,6 +59,7 @@ namespace Solution
             backgroundRest = background.anchoredPosition;
             backgroundRestScale = background.localScale;
             capturedBackground = true;
+            HospitalAudio.Play("wood");
             StartCoroutine(ScrapeRight());
         }
 

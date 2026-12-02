@@ -208,7 +208,7 @@ public class TypewriterText : MonoBehaviour
         // พิมพ์ครบแล้ว หยุดเสียงเขียน ก่อนจะเริ่มเสียงขีด
         StopTypeSound();
 
-        if (text.text.Contains("CLH-PT-0724"))
+        if (!HasStrikeTargets() && text.text.Contains("CLH-PT-0724"))
             Solution.ChapterDialogue.Show("S04_PAT_01", "S04_PAT_02");
         OnFinished?.Invoke();
 
@@ -269,6 +269,8 @@ public class TypewriterText : MonoBehaviour
         }
 
         strikeRoutine = null;
+        if (text.text.Contains("CLH-PT-0724"))
+            Solution.ChapterDialogue.Show("S04_PAT_01", "S04_PAT_02");
         OnStrikesFinished?.Invoke();
     }
 

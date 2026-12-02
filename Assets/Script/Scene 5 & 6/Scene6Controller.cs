@@ -39,7 +39,7 @@ namespace Solution
         [SerializeField] private Sprite reaching;
         private RectTransform upperLid, lowerLid;
 
-        private const float AmbienceVolume = .52f;
+        private const float AmbienceVolume = .14f;
         private AudioSource ambience;
         private AudioSource speaker;
         private Image darkness;
@@ -534,6 +534,8 @@ namespace Solution
 
         private IEnumerator Chase()
         {
+            HospitalAudio.Play("drain");
+            yield return new WaitForSecondsRealtime(1.1f);
             exit.gameObject.SetActive(false);
             picture.sprite = reverseTunnel;
             StandInTunnel(leftStep, .373f, .565f, .105f);

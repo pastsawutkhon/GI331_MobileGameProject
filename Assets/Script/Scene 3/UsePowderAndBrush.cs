@@ -82,12 +82,14 @@ namespace Solution
                         if (currentStep == Step.Powder)
                         {
                             if (step1UIToShow != null) step1UIToShow.SetActive(true);
+                            HospitalAudio.Play("powder");
                             currentStep = Step.Brush;
                             ChapterDialogue.Show("S03_PAT_02");
                         }
                         else if (currentStep == Step.Brush)
                         {
                             if (step2UIToShow != null) step2UIToShow.SetActive(true);
+                            HospitalAudio.Play("brush");
                             currentStep = Step.Completed;
                             ChapterDialogue.Show("S03_PAT_03", "S03_PAT_04");
 

@@ -59,6 +59,8 @@ namespace Solution
                 slotImage.enabled = true;
             if (globalVolume != null)
                 fullWeight = globalVolume.weight > 0f ? globalVolume.weight : 1f;
+            isCameraActive &= HospitalAudio.HasPower;
+            if (isCameraActive) HospitalAudio.CameraChanged(this, true);
             SetWeight(isCameraActive ? fullWeight : 0f);
             SetMarks(isCameraActive);
             if (isCameraActive)
@@ -109,6 +111,7 @@ namespace Solution
 
         private void SetCameraActive(bool active)
         {
+            if (active && !HospitalAudio.HasPower) return;
             // นับเฉพาะตอนเปิดกล้อง
             if (active)
             {
@@ -121,6 +124,7 @@ namespace Solution
             }
 
             isCameraActive = active;
+            HospitalAudio.CameraChanged(this, active);
 
             if (transition != null)
                 StopCoroutine(transition);
@@ -268,6 +272,7 @@ namespace Solution
                 StopCoroutine(transition);
             transition = null;
             isCameraActive = false;
+            HospitalAudio.CameraChanged(this, false);
             SetWeight(0f);
             SetMarks(false);
             SetLens(0f);

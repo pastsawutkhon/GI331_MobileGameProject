@@ -27,6 +27,7 @@ namespace Solution
             viewer = new GameObject("Desk Box Inspection", typeof(RectTransform), typeof(Canvas),
                 typeof(CanvasScaler), typeof(GraphicRaycaster));
             IsOpen = true;
+            HospitalAudio.Play(name.StartsWith("Right Drawer") ? "drawerOpen" : "boxOpen");
             var canvas = viewer.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 32000;
@@ -54,6 +55,7 @@ namespace Solution
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => viewer.GetComponent<InspectionTransition>().Dismiss(() =>
             {
+                HospitalAudio.Play(name.StartsWith("Right Drawer") ? "drawerClose" : "boxClose");
                 ClearNoteView(note);
                 viewer = null;
                 IsOpen = false;

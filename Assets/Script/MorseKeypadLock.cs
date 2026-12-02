@@ -199,12 +199,15 @@ namespace Solution
             if (lockerContents != null)
             {
                 lockerContents.alpha = 1f;
+                var clue = FindFirstObjectByType<ReturnableNote>();
+                if (clue) yield return clue.Retire();
                 lockerContents.interactable = true;
                 lockerContents.blocksRaycasts = true;
             }
             var hotspot = GetComponent<Image>();
             if (hotspot != null) hotspot.raycastTarget = false;
             unlocking = false;
+            IsOpen = false;
             feedback = null;
             onUnlocked.Invoke();
         }
@@ -228,7 +231,7 @@ namespace Solution
                 {
                     viewer = null;
                     display = null;
-                    IsOpen = false;
+                    IsOpen = unlocking;
                 }
             });
         }

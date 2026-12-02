@@ -52,6 +52,11 @@ namespace Solution
                 rect.anchoredPosition = bounds.min + Vector2.Scale(bounds.size,normalizedCentre)
                     - target.rectTransform.rect.center;
                 rect.sizeDelta = Vector2.Scale(bounds.size,normalizedSize);
+                if (target.GetComponent<DeskBoxInspection>())
+                {
+                    rect.anchoredPosition = Vector2.zero;
+                    rect.sizeDelta = Vector2.one * Mathf.Min(bounds.width, bounds.height) * .95f;
+                }
                 rect.SetAsLastSibling();
             }
             var canvas = target.canvas;

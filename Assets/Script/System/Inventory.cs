@@ -49,6 +49,7 @@ public class Inventory : MonoBehaviour
                 slot.amount += amount;
                 UpdateDictionary();
                 OnInventoryChanged?.Invoke();
+                if (amount > 0) HospitalAudio.Play("pickup");
                 return true;
             }
         }
@@ -64,6 +65,7 @@ public class Inventory : MonoBehaviour
 
                 UpdateDictionary();
                 OnInventoryChanged?.Invoke();
+                if (amount > 0) HospitalAudio.Play("pickup");
                 return true;
             }
         }

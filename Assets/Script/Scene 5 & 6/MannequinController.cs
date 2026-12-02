@@ -130,6 +130,7 @@ namespace Solution
             }
             if (Dragging)
             {
+                HospitalAudio.Play("organ" + dragged);
                 grabOffset = pieces[dragged].Center - point;
                 return true;
             }
@@ -182,7 +183,8 @@ namespace Solution
         {
             Releasing = true;
             effect.SetFloat("_Free", 1);
-            speaker.PlayOneShot(cuffBang, .84f);
+            speaker.PlayOneShot(cuffBang, .55f);
+            HospitalAudio.Play("scream");
             for (float time = 0; time < .38f; time += Time.unscaledDeltaTime)
             {
                 float kick = Mathf.Sin(time * 57f + .9f) * Mathf.Exp(-time * 12f);

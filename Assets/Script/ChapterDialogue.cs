@@ -16,6 +16,7 @@ namespace Solution
         private Button advance;
         private Text subtitle;
         private bool next;
+        public static bool HasPlayed(string id) => instance && instance.played.Contains(id);
         public static bool Reading => instance && instance.advance.gameObject.activeSelf;
 
         public static void Show(params string[] ids)
@@ -88,6 +89,8 @@ namespace Solution
                 voice.Play();
                 next = false;
                 yield return null;
+                if (id == "S04_PAT_01" || id == "S04_PAT_02")
+                    while (voice.isPlaying) { next = false; yield return null; }
                 while (!next) yield return null;
                 voice.Stop();
             }

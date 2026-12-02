@@ -70,9 +70,11 @@ namespace Solution
                 elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
+            HospitalAudio.Play("cut");
             yield return new WaitForSecondsRealtime(0.12f);
             yield return Fade(0f, 1f);
 
+            HospitalAudio.Play("gate");
             backgroundImage.sprite = openedGate;
             backgroundImage.gameObject.name = "Pic 2 - Open Gate";
             var aspect = backgroundImage.GetComponent<AspectRatioFitter>();
