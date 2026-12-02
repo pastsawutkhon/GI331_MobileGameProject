@@ -17,13 +17,23 @@ public class Menu : MonoBehaviour
     [Header("Back Button")]
     [SerializeField] private GameObject backButton;
 
+    [Header("Other UI To Hide")]
+    [SerializeField] private GameObject[] uiFam;
+
+    [Header("Ending Controller")]
+    [SerializeField] private Ending endingController;
+
     private void Start()
     {
         ShowMainMenu();
     }
 
+    // ===== Chapter =====
     public void ShowChapter()
     {
+        if (endingController != null)
+            endingController.BackToList();
+
         mainBackground.SetActive(false);
         selectionBackground.SetActive(true);
 
@@ -35,8 +45,12 @@ public class Menu : MonoBehaviour
         backButton.SetActive(true);
     }
 
+    // ===== Ending =====
     public void ShowEnding()
     {
+        if (endingController != null)
+            endingController.BackToList();
+
         mainBackground.SetActive(false);
         selectionBackground.SetActive(true);
 
@@ -48,13 +62,20 @@ public class Menu : MonoBehaviour
         backButton.SetActive(true);
     }
 
+    // ===== Main Menu =====
     public void ShowMainMenu()
     {
+        if (endingController != null)
+            endingController.BackToList();
+
         mainBackground.SetActive(true);
         selectionBackground.SetActive(false);
 
         foreach (GameObject obj in mainMenuButtons)
             if (obj != null) obj.SetActive(true);
+
+        foreach (GameObject obj in uiFam)
+            if (obj != null) obj.SetActive(false);
 
         chapterUI.SetActive(false);
         endingUI.SetActive(false);

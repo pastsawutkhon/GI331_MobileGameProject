@@ -1,212 +1,53 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ScreenshotManager : MonoBehaviour
+public class MainMenuCreditCheck : MonoBehaviour
 {
-    [Header("Settings")]
-    [SerializeField] private string gameName = "MyGame";
+    public GameObject UI_ToClose;
 
-    [Header("UI ที่ต้องซ่อนตอนถ่าย (ใส่ได้หลายอัน)")]
-    [Tooltip("จะถูกซ่อนตอนถ่าย และซ่อนต่อระหว่างอยู่หน้า Preview แล้วกลับมาเมื่อกดย้อนกลับ")]
-    [SerializeField] private List<GameObject> uiToHide = new List<GameObject>();
+    [Header("Candle 1 (Chapter 1)")]
+    public Image candle1;
+    public Sprite candle1Lit;
+    public Sprite candle1BurntOut;
 
-    [Header("Preview Panel (มีปุ่ม Save / Share / Close)")]
-    [SerializeField] private GameObject previewPanel;
-    [SerializeField] private RawImage previewImage;
+    [Header("Candle 2 (Chapter 2)")]
+    public Image candle2;
+    public Sprite candle2Unused;
+    public Sprite candle2Lit;
 
-    [Header("แจ้งเตือนหลังเซฟสำเร็จ (ไม่บังคับ)")]
-    [SerializeField] private GameObject savedPopup;
-
-    private readonly List<GameObject> hiddenByCapture = new List<GameObject>();
-
-    private Texture2D previewTexture;
-    private byte[] currentBytes;
-    private string currentFilePath;   // ไฟล์ชั่วคราวใน cache สำหรับ Share / Save
-    private string currentFileName;
-    private bool isCapturing;
-    private bool isPreviewOpen;
+    [Header("Ending Content Groups")]
+    public GameObject endingNoAnythingGroup; // กลุ่ม UI/ปุ่ม ตอนยังไม่จบเกม
+    public GameObject endingSumGroup;        // กลุ่ม UI/ปุ่ม ตอนจบเกมแล้ว
 
     private void Start()
     {
-        if (previewPanel != null) previewPanel.SetActive(false);
-        if (savedPopup != null) savedPopup.SetActive(false);
-    }
-
-    // ===== ผูกกับปุ่ม "ถ่ายรูป" =====
-    public void OnClickTakeScreenshot()
-    {
-        if (isCapturing || isPreviewOpen) return;
-        StartCoroutine(CaptureRoutine());
-    }
-
-    private IEnumerator CaptureRoutine()
-    {
-        isCapturing = true;
-
-        HideCaptureUI();
-
-        yield return new WaitForEndOfFrame();
-
-        int width = Screen.width;
-        int height = Screen.height;
-
-        Texture2D tex = new Texture2D(width, height, TextureFormat.RGB24, false);
-        tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-        tex.Apply();
-
-        currentBytes = tex.EncodeToPNG();
-        Destroy(tex);
-
-        // เก็บไฟล์ชั่วคราว (ยังไม่เข้า Gallery)
-        currentFileName = $"{gameName}_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png";
-        currentFilePath = Path.Combine(Application.temporaryCachePath, currentFileName);
-        File.WriteAllBytes(currentFilePath, currentBytes);
-
-        ShowPreview();
-
-        isCapturing = false;
-    }
-
-    // ===== ซ่อน / คืน UI =====
-    private void HideCaptureUI()
-    {
-        hiddenByCapture.Clear();
-
-        foreach (GameObject ui in uiToHide)
+        if (!RollingText.CameFromCredit)
         {
-            if (ui != null && ui.activeSelf)
-            {
-                ui.SetActive(false);
-                hiddenByCapture.Add(ui);
-            }
-        }
-    }
-
-    private void RestoreCaptureUI()
-    {
-        foreach (GameObject ui in hiddenByCapture)
-        {
-            if (ui != null) ui.SetActive(true);
+            PlayerPrefs.SetInt("GameCompleted", 0);
+            PlayerPrefs.Save();
         }
 
-        hiddenByCapture.Clear();
-    }
+        bool isCompleted = PlayerPrefs.GetInt("GameCompleted", 0) == 1;
 
-    // ===== Preview =====
-    private void ShowPreview()
-    {
-        if (previewTexture != null) Destroy(previewTexture);
+        if (candle1 != null)
+            candle1.sprite = isCompleted ? candle1BurntOut : candle1Lit;
 
-        previewTexture = new Texture2D(2, 2, TextureFormat.RGB24, false);
-        previewTexture.LoadImage(currentBytes);
+        if (candle2 != null)
+            candle2.sprite = isCompleted ? candle2Lit : candle2Unused;
 
-        if (previewImage != null)
-            previewImage.texture = previewTexture;
+        // สลับเปิด-ปิดเนื้อหาข้างในสมุดแทนการเปลี่ยนรูปสมุดทั้งเล่ม
+        if (endingNoAnythingGroup != null)
+            endingNoAnythingGroup.SetActive(!isCompleted);
 
-        if (savedPopup != null) savedPopup.SetActive(false);
-        if (previewPanel != null) previewPanel.SetActive(true);
+        if (endingSumGroup != null)
+            endingSumGroup.SetActive(isCompleted);
 
-        isPreviewOpen = true;
-    }
-
-    // ===== ผูกกับปุ่ม "Close / ย้อนกลับ" ใน Preview =====
-    public void OnClickClosePreview()
-    {
-        if (previewPanel != null) previewPanel.SetActive(false);
-        if (savedPopup != null) savedPopup.SetActive(false);
-
-        isPreviewOpen = false;
-
-        // UI กลับมาตอนย้อนกลับจากหน้าเซฟ
-        RestoreCaptureUI();
-    }
-
-    // ===== ผูกกับปุ่ม "Save" ใน Preview =====
-    public void OnClickSave()
-    {
-        if (currentBytes == null) return;
-
-#if UNITY_EDITOR
-        SaveInEditor();
-#else
-        SaveOnDevice();
-#endif
-    }
-
-#if UNITY_EDITOR
-    private void SaveInEditor()
-    {
-        string folder = Path.Combine(Application.dataPath, "../Screenshots");
-        if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
-
-        string path = Path.Combine(folder, currentFileName);
-        File.WriteAllBytes(path, currentBytes);
-
-        Debug.Log($"[Editor] บันทึกรูปที่: {path}");
-        ShowSavedPopup();
-    }
-#else
-    private async void SaveOnDevice()
-    {
-        NativeGallery.Permission permission = await NativeGallery.RequestPermissionAsync(
-            NativeGallery.PermissionType.Write,
-            NativeGallery.MediaType.Image);
-
-        if (permission != NativeGallery.Permission.Granted)
+        if (RollingText.CameFromCredit)
         {
-            Debug.LogWarning($"ไม่ได้รับสิทธิ์บันทึกรูป: {permission}");
-            return;
+            if (UI_ToClose != null)
+                UI_ToClose.SetActive(false);
+
+            RollingText.CameFromCredit = false;
         }
-
-        NativeGallery.SaveImageToGallery(
-            currentFilePath,
-            gameName,
-            currentFileName,
-            (success, path) =>
-            {
-                Debug.Log($"[Gallery] Save: {success} | {path}");
-                if (success) ShowSavedPopup();
-            });
-    }
-#endif
-
-    // ===== ผูกกับปุ่ม "Share" ใน Preview =====
-    public void OnClickShare()
-    {
-        if (string.IsNullOrEmpty(currentFilePath) || !File.Exists(currentFilePath))
-        {
-            Debug.LogWarning("ยังไม่มีรูปให้แชร์");
-            return;
-        }
-
-        new NativeShare()
-            .AddFile(currentFilePath)
-            .SetSubject("แชร์ภาพจากเกมของฉัน!")
-            .SetText("ดูภาพหน้าจอจากเกมนี้สิ!")
-            .SetCallback((result, target) =>
-                Debug.Log($"Share result: {result}, target: {target}"))
-            .Share();
-    }
-
-    private void ShowSavedPopup()
-    {
-        if (savedPopup != null) savedPopup.SetActive(true);
-    }
-
-    private void OnDisable()
-    {
-        // กัน UI ค้างซ่อน ถ้าสคริปต์ถูกปิดระหว่างอยู่หน้า Preview
-        RestoreCaptureUI();
-        isPreviewOpen = false;
-        isCapturing = false;
-    }
-
-    private void OnDestroy()
-    {
-        if (previewTexture != null) Destroy(previewTexture);
     }
 }

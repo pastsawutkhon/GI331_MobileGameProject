@@ -1390,7 +1390,7 @@ GameObject:
   - component: {fileID: 360452796}
   - component: {fileID: 360452795}
   m_Layer: 5
-  m_Name: fam (1)
+  m_Name: fam_End
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1466,7 +1466,7 @@ GameObject:
   - component: {fileID: 368606274}
   - component: {fileID: 368606273}
   m_Layer: 5
-  m_Name: Button
+  m_Name: Back
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1538,7 +1538,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 653086640}
         m_TargetAssemblyTypeName: Ending, Assembly-CSharp
-        m_MethodName: Back
+        m_MethodName: BackToList
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1598,7 +1598,7 @@ GameObject:
   - component: {fileID: 402409133}
   - component: {fileID: 402409132}
   m_Layer: 5
-  m_Name: fam
+  m_Name: fam_Image2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1948,7 +1948,7 @@ GameObject:
   - component: {fileID: 454688110}
   - component: {fileID: 454688109}
   m_Layer: 5
-  m_Name: Button (1)
+  m_Name: Menu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2257,7 +2257,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 511418336}
   m_CullTransparentMesh: 1
---- !u!1 &522528366
+--- !u!1 &539373398
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2265,122 +2265,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 522528368}
-  - component: {fileID: 522528367}
+  - component: {fileID: 539373400}
+  - component: {fileID: 539373399}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: ChanceForChap2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!82 &522528367
-AudioSource:
+--- !u!114 &539373399
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 522528366}
+  m_GameObject: {fileID: 539373398}
   m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 3928937384901956961, guid: 67580be5e8924da48bea094a68009b1a, type: 2}
-  m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 63c746b07a18ecf41be520fd1630a504, type: 3}
-  m_PlayOnAwake: 1
-  m_Volume: 1
-  m_Pitch: 1
-  Loop: 1
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
-  Pan2D: 0
-  rolloffMode: 0
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
---- !u!4 &522528368
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b72423cfe4124e4d98019765e2c180b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScreenshotManager
+  UI_ToClose: {fileID: 1484315269}
+  candle1: {fileID: 507081186}
+  candle1Lit: {fileID: 21300000, guid: fa29f5a23c7f2ff4faa815dc6ca9ace9, type: 3}
+  candle1BurntOut: {fileID: 21300000, guid: e413a30b8fcb3314eb28ccf46f859c05, type: 3}
+  candle2: {fileID: 1541461138}
+  candle2Unused: {fileID: 21300000, guid: 72917d78b56a60e46bfb39dd49dd18a4, type: 3}
+  candle2Lit: {fileID: 21300000, guid: fa29f5a23c7f2ff4faa815dc6ca9ace9, type: 3}
+  endingNoAnythingGroup: {fileID: 738007593}
+  endingSumGroup: {fileID: 360452793}
+--- !u!4 &539373400
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 522528366}
+  m_GameObject: {fileID: 539373398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 438.10016, y: 0.00006, z: 16652.469}
+  m_LocalPosition: {x: -0.1337, y: 0, z: 5.83988}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2742,6 +2666,7 @@ GameObject:
   - component: {fileID: 567940834}
   - component: {fileID: 567940833}
   - component: {fileID: 567940832}
+  - component: {fileID: 567940835}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -2823,6 +2748,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &567940835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 567940831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
 --- !u!1 &573444782
 GameObject:
   m_ObjectHideFlags: 0
@@ -3101,10 +3070,9 @@ GameObject:
   m_Component:
   - component: {fileID: 653086639}
   - component: {fileID: 653086638}
-  - component: {fileID: 653086637}
   - component: {fileID: 653086640}
+  - component: {fileID: 653086637}
   - component: {fileID: 653086641}
-  - component: {fileID: 653086642}
   m_Layer: 0
   m_Name: Gamanager
   m_TagString: Untagged
@@ -3148,6 +3116,11 @@ MonoBehaviour:
   chapterUI: {fileID: 2093972666}
   endingUI: {fileID: 50894563}
   backButton: {fileID: 71670930}
+  uiFam:
+  - {fileID: 1473751829}
+  - {fileID: 1129974031}
+  - {fileID: 152671482}
+  endingController: {fileID: 653086640}
 --- !u!4 &653086639
 Transform:
   m_ObjectHideFlags: 0
@@ -3175,14 +3148,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8f38aba4a7b8144ea350c86d81321a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ending
-  showFamUI1: {fileID: 1473751829}
-  showFamUI2: {fileID: 1129974031}
-  showFamUI3: {fileID: 152671482}
   uiEnding:
   - {fileID: 567909836}
   - {fileID: 1461284558}
   - {fileID: 26003535}
   - {fileID: 71670930}
+  showFamUI:
+  - {fileID: 1473751829}
+  - {fileID: 1129974031}
+  - {fileID: 152671482}
 --- !u!114 &653086641
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3196,23 +3170,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StartGameButton
   destinationScene: Scene 1
---- !u!114 &653086642
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 653086636}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b72423cfe4124e4d98019765e2c180b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MainMenuCreditCheck
-  gameName: MyGame
-  uiToHide: []
-  previewPanel: {fileID: 0}
-  previewImage: {fileID: 0}
-  savedPopup: {fileID: 0}
 --- !u!1 &692184533
 GameObject:
   m_ObjectHideFlags: 0
@@ -3336,7 +3293,7 @@ GameObject:
   - component: {fileID: 738007596}
   - component: {fileID: 738007595}
   m_Layer: 5
-  m_Name: fam
+  m_Name: fam_Image1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4075,7 +4032,7 @@ GameObject:
   - component: {fileID: 1018736317}
   - component: {fileID: 1018736316}
   m_Layer: 5
-  m_Name: Button
+  m_Name: Back
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4147,7 +4104,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 653086640}
         m_TargetAssemblyTypeName: Ending, Assembly-CSharp
-        m_MethodName: Back
+        m_MethodName: BackToList
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4525,7 +4482,7 @@ GameObject:
   - component: {fileID: 1092501754}
   - component: {fileID: 1092501753}
   m_Layer: 5
-  m_Name: fam
+  m_Name: fam_Image3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4998,7 +4955,7 @@ GameObject:
   - component: {fileID: 1289887674}
   - component: {fileID: 1289887673}
   m_Layer: 5
-  m_Name: Button
+  m_Name: Back
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5070,7 +5027,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 653086640}
         m_TargetAssemblyTypeName: Ending, Assembly-CSharp
-        m_MethodName: Back
+        m_MethodName: BackToList
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5985,7 +5942,7 @@ GameObject:
   - component: {fileID: 1629748284}
   - component: {fileID: 1629748283}
   m_Layer: 5
-  m_Name: Button (1)
+  m_Name: Menu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7510,7 +7467,7 @@ GameObject:
   - component: {fileID: 1933951648}
   - component: {fileID: 1933951647}
   m_Layer: 5
-  m_Name: Button (1)
+  m_Name: Menu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8641,4 +8598,4 @@ SceneRoots:
   - {fileID: 1843589634}
   - {fileID: 1060721332}
   - {fileID: 80244237}
-  - {fileID: 522528368}
+  - {fileID: 539373400}

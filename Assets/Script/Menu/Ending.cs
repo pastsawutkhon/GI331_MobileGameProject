@@ -1,50 +1,60 @@
+
 using UnityEngine;
 
 public class Ending : MonoBehaviour
 {
-    [SerializeField] private GameObject showFamUI1;
-    [SerializeField] private GameObject showFamUI2;
-    [SerializeField] private GameObject showFamUI3;
+    [Header("Ending List")]
     [SerializeField] private GameObject[] uiEnding;
 
+    [Header("Ending Details")]
+    [SerializeField] private GameObject[] showFamUI;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
+    // ===== Show Ending 1 =====
     public void ShowFamEnding1()
     {
-        foreach (GameObject obj in uiEnding)
-            if (obj != null) obj.SetActive(false);
-
-        showFamUI1.SetActive(true);
+        ShowFamEnding(0);
     }
 
+    // ===== Show Ending 2 =====
     public void ShowFamEnding2()
     {
-        foreach (GameObject obj in uiEnding)
-            if (obj != null) obj.SetActive(false);
-
-        showFamUI2.SetActive(true);
+        ShowFamEnding(1);
     }
 
+    // ===== Show Ending 3 =====
     public void ShowFamEnding3()
     {
+        ShowFamEnding(2);
+    }
+
+    // ===== Show Selected Ending =====
+    private void ShowFamEnding(int index)
+    {
+        // ปิดหน้ารายการแฟ้มทั้งหมด
         foreach (GameObject obj in uiEnding)
             if (obj != null) obj.SetActive(false);
 
-        showFamUI3.SetActive(true);
+        // ปิดหน้ารายละเอียดทั้งหมด
+        foreach (GameObject obj in showFamUI)
+            if (obj != null) obj.SetActive(false);
+
+        // เปิดรายละเอียดที่เลือก
+        if (index >= 0 && index < showFamUI.Length)
+        {
+            if (showFamUI[index] != null)
+                showFamUI[index].SetActive(true);
+        }
     }
 
-    public void Back()
+    // ===== Back To Ending List =====
+    public void BackToList()
     {
+        // ปิดรายละเอียดทั้งหมด
+        foreach (GameObject obj in showFamUI)
+            if (obj != null) obj.SetActive(false);
+
+        // เปิดรายการแฟ้มทั้งหมด
         foreach (GameObject obj in uiEnding)
             if (obj != null) obj.SetActive(true);
-
-        showFamUI1.SetActive(false);
-        showFamUI2.SetActive(false);
-        showFamUI3.SetActive(false);
     }
 }
