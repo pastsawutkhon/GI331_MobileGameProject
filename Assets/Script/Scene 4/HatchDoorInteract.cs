@@ -45,6 +45,8 @@ namespace Solution
         [Header("Paper on Board")]
         [SerializeField] private RectTransform paperTouchZone;
         [SerializeField] private Image paperCloseUp;
+        [SerializeField] private Sprite boardClueIcon;
+        private const string BoardClueName = "Board Clue Paper";
         [SerializeField] private CameraSlot nightVisionCamera;
         [SerializeField] private Sprite nightVisionPaper;
 
@@ -99,7 +101,7 @@ namespace Solution
         [Header("Lighter (drag from inventory to light candles)")]
         [SerializeField] private Sprite lighterIcon; // same sprite as the lighter's inventory icon
         [SerializeField] private bool debugLighter = true; // prints why the lighter did or did not work
-        private InventoryUI inventoryUI;
+        [SerializeField] private InventoryUI inventoryUI;
         private bool draggingLighter;
 
         private bool ReadPointer(out Vector2 position, out bool down, out bool up)
@@ -669,7 +671,13 @@ namespace Solution
             centerBackgroundImage.sprite = sprite;
             bool returnedFromBoard = zoomView == ZoomView.Board && nextView == ZoomView.Room;
             zoomView = nextView;
-            if (nextView == ZoomView.Paper) readBoardPaper = true;
+            if (nextView == ZoomView.Paper)
+            {
+                readBoardPaper = true;
+                var bag = inventoryUI.inventory;
+                if (!CandlePuzzleSolved && !bag.HasItem(BoardClueName, 1))
+                    bag.AddItem(BoardClueName, boardClueIcon);
+            }
             ShowZoomControls(nextView != ZoomView.Room);
             yield return FadeTo(0f);
             if (returnedFromBoard && readBoardPaper && !boardScareSeen && boardGhostSprite &&
@@ -693,7 +701,7 @@ namespace Solution
                 zoomView == ZoomView.Room && centerBackgroundImage && centerBackgroundImage.isActiveAndEnabled;
             bool center = room && sceneNavigation.CurrentView == 0;
             bool right = room && sceneNavigation.CurrentView == 1;
-            bool visible = (!document || (ChapterDialogue.HasPlayed("S04_PAT_02") && !ChapterDialogue.Reading)) && night && (document || center || right) && fingerprintSprite && fingerprintShader;
+            bool visible = night && (document || center || right) && fingerprintSprite && fingerprintShader;
             if (!visible)
             {
                 if (hintCanvas && hintCanvas.gameObject.activeSelf) hintCanvas.gameObject.SetActive(false);
@@ -869,6 +877,9 @@ namespace Solution
         {
             if (!CandlePuzzleSolved || isOpened) return;
             isOpened = true;
+            var bag = inventoryUI.inventory;
+            int clueSlot = bag.slots.FindIndex(slot => slot.itemName == BoardClueName);
+            if (clueSlot >= 0) bag.UseItem(clueSlot);
 
             if (roomBackgroundImage != null && openHatchSprite != null)
             {

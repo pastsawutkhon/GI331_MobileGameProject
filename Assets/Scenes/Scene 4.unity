@@ -811,6 +811,8 @@ MonoBehaviour:
   boardCloseUp: {fileID: 635971928}
   paperTouchZone: {fileID: 1256956123}
   paperCloseUp: {fileID: 40082889}
+  boardClueIcon: {fileID: 21300000, guid: ce319a2fc7e781d4bb70cc1d969cb75c, type: 3}
+  inventoryUI: {fileID: 1202579772}
   nightVisionCamera: {fileID: 1759770200}
   nightVisionPaper: {fileID: 21300000, guid: 22a2e8e64ce57a245af1ad522cfec261, type: 3}
   undoButton: {fileID: 1253225867}
@@ -3619,6 +3621,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Solution.SceneHints
   hints:
+  - name: Board Clue Paper
+    hasAll:
+    - Board Clue Paper
+    hasNone: []
+    hint: "\u0e02\u0e27\u0e32\u0e1a\u0e19 \u0e02\u0e27\u0e32\u0e25\u0e48\u0e32\u0e07 \u0e0b\u0e49\u0e32\u0e22\u0e1a\u0e19 \u0e0b\u0e49\u0e32\u0e22\u0e25\u0e48\u0e32\u0e07 \u0e02\u0e49\u0e32\u0e07\u0e1a\u0e19 \u0e02\u0e49\u0e32\u0e07\u0e25\u0e48\u0e32\u0e07"
   - name: "\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23\u0E2B\u0E23\u0E37\u0E2D\u0E22\u0E31\u0E07"
     hasAll: []
     hasNone:
