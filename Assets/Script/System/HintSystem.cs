@@ -43,19 +43,24 @@ namespace Solution
 
         private string unlockedHint;
         private bool waitingAd;
+        private int requestVersion;
+        private Scene boundScene;
+        [SerializeField] private TMPro.TMP_Text hintLabel;
         private Inventory subscribedInventory;
 
         private void OnEnable()
         {
             SceneHints.OnChanged += Recheck;
-            SceneManager.sceneLoaded += OnSceneLoaded;
-            EnsureRefs();
+            SceneManager.activeSceneChanged += OnActiveSceneChanged;
+            BindScene(SceneManager.GetActiveScene());
         }
 
         private void OnDisable()
         {
             SceneHints.OnChanged -= Recheck;
-            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+            requestVersion++;
+            waitingAd = false;
 
             if (subscribedInventory != null)
                 subscribedInventory.OnInventoryChanged -= Recheck;
@@ -69,13 +74,23 @@ namespace Solution
         }
 
         // เปลี่ยนซีนแล้วค้นหา Inventory ใหม่
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        private void OnActiveSceneChanged(Scene previous, Scene current) => BindScene(current);
+
+        private void BindScene(Scene scene)
         {
+            if (boundScene == scene)
+            {
+                EnsureRefs();
+                Recheck();
+                return;
+            }
+            boundScene = scene;
+            requestVersion++;
             if (subscribedInventory != null)
                 subscribedInventory.OnInventoryChanged -= Recheck;
 
             subscribedInventory = null;
-            inventory = FindObjectOfType<Inventory>(true);
+            inventory = null;
 
             EnsureRefs();
 
@@ -89,6 +104,7 @@ namespace Solution
         // เปิด/ปิด Panel ที่บังปุ่มคำใบ้
         private void SetPanelsActive(bool state)
         {
+            if (state && hintLabel) hintLabel.text = string.Empty;
             if (hintPanels == null) return;
 
             foreach (GameObject panel in hintPanels)
@@ -101,8 +117,17 @@ namespace Solution
         // หา Inventory / AdsSample อัตโนมัติ
         private void EnsureRefs()
         {
-            if (inventory == null)
-                inventory = FindObjectOfType<Inventory>(true);
+            if (inventory == null || inventory.gameObject.scene != SceneManager.GetActiveScene())
+            {
+                inventory = null;
+                var scene = SceneManager.GetActiveScene();
+                if (scene.isLoaded)
+                    foreach (var root in scene.GetRootGameObjects())
+                    {
+                        inventory = root.GetComponentInChildren<Inventory>(true);
+                        if (inventory) break;
+                    }
+            }
 
             if (ads == null)
                 ads = FindObjectOfType<AdsSample>();
@@ -145,9 +170,10 @@ namespace Solution
 
             waitingAd = true;
 
+            int version = requestVersion;
             bool started = ads.ShowRewarded(
-                OnAdRewarded,
-                () => waitingAd = false
+                () => { if (version == requestVersion) OnAdRewarded(); },
+                () => { if (version == requestVersion) waitingAd = false; }
             );
 
             if (!started)
@@ -201,6 +227,7 @@ namespace Solution
 
             if (scene != null)
             {
+                if (!string.IsNullOrEmpty(scene.ProgressHint)) return scene.ProgressHint;
                 foreach (HintEntry e in scene.hints)
                     if (Matches(e))
                         return e.hint;

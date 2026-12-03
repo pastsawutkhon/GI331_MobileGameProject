@@ -24,7 +24,8 @@ public sealed class HospitalAudio : MonoBehaviour
     {
         instance = new GameObject("Hospital sound and camera power").AddComponent<HospitalAudio>();
         DontDestroyOnLoad(instance.gameObject);
-        instance.music = instance.Source("score");
+        var musicPrefab = Resources.Load<GameObject>("HospitalAudio/GameplayMusic");
+        instance.music = Instantiate(musicPrefab, instance.transform).GetComponent<AudioSource>();
         instance.motor = instance.Source("hum");
         instance.effects = instance.Source(null);
         instance.BuildHud();
@@ -44,7 +45,8 @@ public sealed class HospitalAudio : MonoBehaviour
     }
     void Loaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name.StartsWith("Scene ", System.StringComparison.OrdinalIgnoreCase))
+        if (scene.name.Length == 7 && scene.name.StartsWith("Scene ", System.StringComparison.OrdinalIgnoreCase)
+            && scene.name[6] >= '1' && scene.name[6] <= '6')
         {
             if (!music.isPlaying) { music.volume = 0; music.Play(); }
         }
@@ -90,7 +92,7 @@ public sealed class HospitalAudio : MonoBehaviour
         effects.volume = Sound.EffectsGain;
         motor.volume = Sound.EffectsGain * .24f;
         music.volume = Mathf.MoveTowards(music.volume,
-            Sound.MusicGain * (ChapterDialogue.Reading ? .105f : .26f), dt * .42f);
+            ChapterDialogue.Reading ? .06f : .14f, dt * .42f);
         charge = Mathf.Clamp01(charge + (device ? -dt / 20 : dt / 30));
         if (device && charge <= 0) device.DeactivateCamera();
         hud.enabled = device != null;

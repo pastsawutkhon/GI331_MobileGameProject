@@ -3431,6 +3431,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Solution.HintSystem
   inventory: {fileID: 0}
   ads: {fileID: 5261678244600316398}
+  hintLabel: {fileID: 4631235550549082339}
   hintPanels: []
   hints: []
   fallbackHint: "\u0E25\u0E2D\u0E07\u0E2A\u0E33\u0E23\u0E27\u0E08\u0E23\u0E2D\u0E1A

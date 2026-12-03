@@ -4171,6 +4171,8 @@ MonoBehaviour:
       8
       = - - - . .     9 = - - - - .'
   fallbackHint: 
+  locker: {fileID: 722398538}
+  unlockedLockerHint: ตู้เปิดแล้ว เก็บไฟแช็กกับแฟ้มผู้ป่วย ลองอ่านแฟ้มหน้าที่สอง แล้วมองหาลูกศรทางซ้าย
 --- !u!4 &2052474023
 Transform:
   m_ObjectHideFlags: 0

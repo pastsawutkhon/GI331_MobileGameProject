@@ -13,23 +13,35 @@ namespace Solution
 
         [TextArea] public string fallbackHint;
 
+        [SerializeField] private MorseKeypadLock locker;
+        [SerializeField, TextArea] private string unlockedLockerHint;
+        public string ProgressHint => locker && locker.IsUnlocked ? unlockedLockerHint : null;
+
+        private void NotifyChanged() => OnChanged?.Invoke();
+
         private static readonly List<SceneHints> active = new List<SceneHints>();
         public static event Action OnChanged;
 
         public static SceneHints Current
         {
-            get { return active.Count > 0 ? active[active.Count - 1] : null; }
+            get
+            {
+                var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+                return active.FindLast(entry => entry && entry.gameObject.scene == scene);
+            }
         }
 
         private void OnEnable()
         {
             active.Add(this);
+            if (locker) locker.onUnlocked.AddListener(NotifyChanged);
             OnChanged?.Invoke();
         }
 
         private void OnDisable()
         {
             active.Remove(this);
+            if (locker) locker.onUnlocked.RemoveListener(NotifyChanged);
             OnChanged?.Invoke();
         }
     }
