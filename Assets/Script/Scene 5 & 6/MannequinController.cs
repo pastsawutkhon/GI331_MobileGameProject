@@ -61,7 +61,7 @@ namespace Solution
             key = hiddenKeyObject.GetComponent<PickupItem>();
             hiddenKeyObject.SetActive(false);
             organContainer.gameObject.SetActive(false);
-            speaker = gameObject.AddComponent<AudioSource>();
+            speaker = HospitalAudio.AddSfxSource(gameObject);
             speaker.playOnAwake = false;
             speaker.spatialBlend = 0;
             effect = new Material(removalShader);

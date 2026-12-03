@@ -38,7 +38,7 @@ namespace Solution
         private void Awake()
         {
             library = Resources.Load<ChapterVoiceLines>("ChapterVoiceLines");
-            voice = gameObject.AddComponent<AudioSource>();
+            voice = HospitalAudio.AddSfxSource(gameObject);
             var ui = new GameObject("Tap to continue", typeof(RectTransform), typeof(Canvas),
                 typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(Image), typeof(Button));
             ui.transform.SetParent(transform, false);

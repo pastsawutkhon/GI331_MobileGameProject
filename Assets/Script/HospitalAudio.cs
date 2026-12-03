@@ -8,6 +8,7 @@ public sealed class HospitalAudio : MonoBehaviour
 {
     static HospitalAudio instance;
     AudioSource music, effects, motor;
+    static UnityEngine.Audio.AudioMixerGroup sfxGroup;
     CameraSlot device;
     float charge = 1;
     Canvas hud;
@@ -26,16 +27,25 @@ public sealed class HospitalAudio : MonoBehaviour
         DontDestroyOnLoad(instance.gameObject);
         var musicPrefab = Resources.Load<GameObject>("HospitalAudio/GameplayMusic");
         instance.music = Instantiate(musicPrefab, instance.transform).GetComponent<AudioSource>();
+        sfxGroup = instance.music.outputAudioMixerGroup.audioMixer.FindMatchingGroups("Master/SFX")[0];
         instance.motor = instance.Source("hum");
+        instance.motor.volume = .24f;
         instance.effects = instance.Source(null);
         instance.BuildHud();
         SceneManager.sceneLoaded += instance.Loaded;
     }
     void OnDestroy() => SceneManager.sceneLoaded -= Loaded;
+    public static AudioSource AddSfxSource(GameObject owner)
+    {
+        var source = owner.AddComponent<AudioSource>();
+        source.outputAudioMixerGroup = sfxGroup;
+        source.playOnAwake = false;
+        return source;
+    }
+
     AudioSource Source(string loop)
     {
-        var source = gameObject.AddComponent<AudioSource>();
-        source.playOnAwake = false;
+        var source = AddSfxSource(gameObject);
         if (loop != null)
         {
             source.loop = true;
@@ -89,8 +99,6 @@ public sealed class HospitalAudio : MonoBehaviour
     {
         BindButtons();
         float dt = device ? Time.unscaledDeltaTime : Mathf.Min(Time.unscaledDeltaTime, .25f);
-        effects.volume = Sound.EffectsGain;
-        motor.volume = Sound.EffectsGain * .24f;
         music.volume = Mathf.MoveTowards(music.volume,
             ChapterDialogue.Reading ? .06f : .14f, dt * .42f);
         charge = Mathf.Clamp01(charge + (device ? -dt / 20 : dt / 30));

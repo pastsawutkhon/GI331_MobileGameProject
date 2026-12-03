@@ -275,7 +275,7 @@ namespace Solution
             if (!candleLightClip) return;
             if (!candleSpeaker)
             {
-                candleSpeaker = gameObject.AddComponent<AudioSource>();
+                candleSpeaker = HospitalAudio.AddSfxSource(gameObject);
                 candleSpeaker.playOnAwake = false;
                 candleSpeaker.spatialBlend = 0f; // 2D sound
             }
@@ -821,11 +821,11 @@ namespace Solution
         {
             boardScareSeen = true;
             roomLightBeforeGhost = centerBackgroundImage.color;
-            GameObject layer = new GameObject("Board Hand Scare", typeof(RectTransform), typeof(Canvas), typeof(AudioSource));
+            GameObject layer = new GameObject("Board Hand Scare", typeof(RectTransform), typeof(Canvas));
             scareCanvas = layer.GetComponent<Canvas>();
             scareCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             scareCanvas.sortingOrder = 30000;
-            AudioSource speaker = layer.GetComponent<AudioSource>();
+            AudioSource speaker = HospitalAudio.AddSfxSource(layer);
             speaker.playOnAwake = false;
             speaker.spatialBlend = 0f;
             var scratches = new GameObject("Claw scratches on glass", typeof(RectTransform),

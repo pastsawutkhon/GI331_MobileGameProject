@@ -74,10 +74,10 @@ namespace Solution
         {
             isEndingFinished = false;
 
-            speaker = gameObject.AddComponent<AudioSource>();
+            speaker = HospitalAudio.AddSfxSource(gameObject);
             speaker.spatialBlend = 0;
 
-            ambience = gameObject.AddComponent<AudioSource>();
+            ambience = HospitalAudio.AddSfxSource(gameObject);
             ambience.loop = true;
             ambience.spatialBlend = 0;
             ambience.volume = AmbienceVolume;
@@ -337,7 +337,10 @@ namespace Solution
             player.url = Application.streamingAssetsPath + "/EvidenceRecording.mp4";
             player.isLooping = false;
             player.skipOnDrop = true;
-            player.audioOutputMode = VideoAudioOutputMode.Direct;
+            player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            player.controlledAudioTrackCount = 1;
+            player.EnableAudioTrack(0, true);
+            player.SetTargetAudioSource(0, HospitalAudio.AddSfxSource(player.gameObject));
             player.loopPointReached += VideoEnded;
             player.errorReceived += VideoFailed;
 

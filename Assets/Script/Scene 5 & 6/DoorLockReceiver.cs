@@ -30,7 +30,7 @@ namespace Solution
             if (openingSound)
             {
                 // Let the creak finish even if the player immediately enters the next room.
-                var sound = new GameObject("Opening door to Scene 6").AddComponent<AudioSource>();
+                var sound = HospitalAudio.AddSfxSource(new GameObject("Opening door to Scene 6"));
                 DontDestroyOnLoad(sound.gameObject);
                 sound.clip = openingSound;
                 sound.Play();

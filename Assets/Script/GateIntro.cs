@@ -48,7 +48,7 @@ namespace Solution
         {
             var words = Label("Narration", 0.32f, 0.68f, 26);
             var prompt = Label("Continue", 0.09f, 0.19f, 18);
-            var voice = screen.AddComponent<AudioSource>();
+            var voice = HospitalAudio.AddSfxSource(screen);
             voice.clip = narration;
             yield return new WaitForSecondsRealtime(2f);
             voice.Play();

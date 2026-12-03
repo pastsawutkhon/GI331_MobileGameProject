@@ -48,7 +48,7 @@ namespace Solution
         private void Awake()
         {
             if (CurrentCode == null) BeginNewGame();
-            pulseAudio = gameObject.AddComponent<AudioSource>();
+            pulseAudio = HospitalAudio.AddSfxSource(gameObject);
             pulseAudio.playOnAwake = false;
             pulseAudio.loop = true;
             pulseAudio.spatialBlend = 0f;

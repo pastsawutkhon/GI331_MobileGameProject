@@ -54,7 +54,7 @@ public class lightEvent : Document
             {
                 if (!readingSpeaker)
                 {
-                    readingSpeaker = gameObject.AddComponent<AudioSource>();
+                    readingSpeaker = HospitalAudio.AddSfxSource(gameObject);
                     readingSpeaker.playOnAwake = false;
                     readingSpeaker.spatialBlend = 0f;
                     readingSpeaker.volume = .38f;

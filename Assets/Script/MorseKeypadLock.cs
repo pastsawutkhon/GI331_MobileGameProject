@@ -22,7 +22,7 @@ namespace Solution
 
         private void Awake()
         {
-            keypadAudio = gameObject.AddComponent<AudioSource>();
+            keypadAudio = HospitalAudio.AddSfxSource(gameObject);
             keypadAudio.playOnAwake = false;
             keypadAudio.spatialBlend = 0f;
             keypadAudio.volume = 1f;
