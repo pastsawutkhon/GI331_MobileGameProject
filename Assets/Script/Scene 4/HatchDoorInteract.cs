@@ -46,6 +46,10 @@ namespace Solution
         [SerializeField] private RectTransform paperTouchZone;
         [SerializeField] private Image paperCloseUp;
         [SerializeField] private Sprite boardClueIcon;
+        [SerializeField] private Sprite emptyBoard;
+        [SerializeField] private Sprite emptyBoardRoom;
+        [SerializeField] private Image rightRoomView;
+        private bool boardPaperTaken;
         private const string BoardClueName = "Board Clue Paper";
         [SerializeField] private CameraSlot nightVisionCamera;
         [SerializeField] private Sprite nightVisionPaper;
@@ -72,7 +76,7 @@ namespace Solution
         private Color roomLightBeforeGhost;
 
         private Sprite originalSprite;
-        private enum ZoomView { Room, CenterDetail, Candles, Board, Paper }
+        private enum ZoomView { Room, CenterDetail, Candles, Board, Paper, InventoryPaper }
         private ZoomView zoomView;
         private bool fading;
 
@@ -88,7 +92,7 @@ namespace Solution
             }
             UpdateTouchHints();
             UpdateCandleNumbers();
-            if (zoomView != ZoomView.Paper || !centerBackgroundImage || !paperCloseUp) return;
+            if ((zoomView != ZoomView.Paper && zoomView != ZoomView.InventoryPaper) || !centerBackgroundImage || !paperCloseUp) return;
 
             bool showClue = nightVisionCamera && nightVisionCamera.IsCameraActive && nightVisionPaper;
             Sprite paper = showClue ? nightVisionPaper : paperCloseUp.sprite;
@@ -550,6 +554,14 @@ namespace Solution
 
         protected override bool OnPressed(Vector2 screenPosition)
         {
+            if (zoomView == ZoomView.Room && !fading && sceneNavigation && sceneNavigation.IsExploring &&
+                !sceneNavigation.IsBusy && !sceneNavigation.InteractionLocked && inventoryUI)
+            {
+                int slot = inventoryUI.inventory.slots.FindIndex(item => item.itemName == BoardClueName);
+                if (slot >= 0 && slot < inventoryUI.slotImages.Length &&
+                    Contains(inventoryUI.slotImages[slot].rectTransform, screenPosition))
+                    return OpenDetail(paperCloseUp, ZoomView.InventoryPaper);
+            }
             if (sceneNavigation != null && sceneNavigation.CurrentView >= 0)
                 return HandleZoomPress(screenPosition);
 
@@ -568,17 +580,18 @@ namespace Solution
             sceneNavigation.SetInteractionLocked(true);
             bool sawHand = boardScareSeen;
             bool readPaper = readBoardPaper;
+            bool tookPaper = boardPaperTaken;
             int[] savedDigits = (int[])digits.Clone();
             SceneEntranceFade.Begin(destination, FindAnyObjectByType<InventoryUI>().inventory,
                 nightVisionCamera && nightVisionCamera.IsCameraActive, () =>
                 {
                     var room = FindAnyObjectByType<WorldInteractionHandler>();
-                    if (room) room.AfterStairs = () => RestoreAtDoor(readPaper, sawHand, savedDigits);
+                    if (room) room.AfterStairs = () => RestoreAtDoor(readPaper, sawHand, savedDigits, tookPaper);
                 });
             return true;
         }
 
-        internal static void RestoreAtDoor(bool readPaper, bool sawHand, int[] savedDigits)
+        internal static void RestoreAtDoor(bool readPaper, bool sawHand, int[] savedDigits, bool tookPaper = false)
         {
             var hatch = FindAnyObjectByType<HatchDoorInteract>();
             if (!hatch) return;
@@ -586,6 +599,7 @@ namespace Solution
             for (int i = 0; i < hatch.lit.Length; i++) hatch.lit[i] = true;
             hatch.isOpened = true;
             hatch.readBoardPaper = readPaper;
+            if (tookPaper) hatch.ClearPaperFromBoard();
             hatch.boardScareSeen = sawHand;
             if (savedDigits != null) savedDigits.CopyTo(hatch.digits, 0);
             hatch.cameraWasActive = hatch.nightVisionCamera && hatch.nightVisionCamera.IsCameraActive;
@@ -609,6 +623,7 @@ namespace Solution
 
             if (zoomView == ZoomView.Board)
             {
+                if (boardPaperTaken) return false;
                 if (Contains(undoButton.transform as RectTransform, screenPosition) ||
                     !Contains(paperTouchZone, screenPosition)) return false;
                 return OpenDetail(paperCloseUp, ZoomView.Paper);
@@ -675,8 +690,11 @@ namespace Solution
             {
                 readBoardPaper = true;
                 var bag = inventoryUI.inventory;
-                if (!CandlePuzzleSolved && !bag.HasItem(BoardClueName, 1))
-                    bag.AddItem(BoardClueName, boardClueIcon);
+                if (!CandlePuzzleSolved && (bag.HasItem(BoardClueName, 1) || bag.AddItem(BoardClueName, boardClueIcon)))
+                {
+                    ClearPaperFromBoard();
+                    originalSprite = emptyBoardRoom;
+                }
             }
             ShowZoomControls(nextView != ZoomView.Room);
             yield return FadeTo(0f);
@@ -688,6 +706,14 @@ namespace Solution
             if (nextView == ZoomView.Room) sceneNavigation.SetInteractionLocked(false);
             if (nextView == ZoomView.Paper) ChapterDialogue.Show("S04_PAT_hintForCandle");
             if (nextView == ZoomView.Candles) ChapterDialogue.Show("S04_PAT_05");
+        }
+
+        private void ClearPaperFromBoard()
+        {
+            boardPaperTaken = true;
+            boardCloseUp.sprite = emptyBoard;
+            rightRoomView.sprite = emptyBoardRoom;
+            paperTouchZone.gameObject.SetActive(false);
         }
 
         private bool pendingHatchSpeech;
@@ -879,7 +905,12 @@ namespace Solution
             isOpened = true;
             var bag = inventoryUI.inventory;
             int clueSlot = bag.slots.FindIndex(slot => slot.itemName == BoardClueName);
-            if (clueSlot >= 0) bag.UseItem(clueSlot);
+            if (clueSlot >= 0)
+            {
+                if (clueSlot < inventoryUI.slotImages.Length && inventoryUI.slotImages[clueSlot])
+                    BoardClueDissolve.Play(inventoryUI.slotImages[clueSlot]);
+                bag.UseItem(clueSlot);
+            }
 
             if (roomBackgroundImage != null && openHatchSprite != null)
             {

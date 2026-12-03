@@ -811,7 +811,10 @@ MonoBehaviour:
   boardCloseUp: {fileID: 635971928}
   paperTouchZone: {fileID: 1256956123}
   paperCloseUp: {fileID: 40082889}
-  boardClueIcon: {fileID: 21300000, guid: ce319a2fc7e781d4bb70cc1d969cb75c, type: 3}
+  boardClueIcon: {fileID: 21300000, guid: 3fa5eaf4764a4137874ebd44fc7030c0, type: 3}
+  emptyBoard: {fileID: 21300000, guid: aca0d5b6d484453e9aafc2912e19efb4, type: 3}
+  emptyBoardRoom: {fileID: 21300000, guid: 559673be04a249ae8cfa42fc5e7f84d1, type: 3}
+  rightRoomView: {fileID: 2078817914}
   inventoryUI: {fileID: 1202579772}
   nightVisionCamera: {fileID: 1759770200}
   nightVisionPaper: {fileID: 21300000, guid: 22a2e8e64ce57a245af1ad522cfec261, type: 3}
@@ -3471,7 +3474,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e46803b925d521428a4f8848a93d269, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TypewriterText
-  charactersPerSecond: 30
+  charactersPerSecond: 40
   startDelay: 0
   playOnEnable: 1
   typeSound: {fileID: 1621838750}
@@ -3703,7 +3706,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e46803b925d521428a4f8848a93d269, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TypewriterText
-  charactersPerSecond: 30
+  charactersPerSecond: 40
   startDelay: 1
   playOnEnable: 1
   typeSound: {fileID: 1621838750}
