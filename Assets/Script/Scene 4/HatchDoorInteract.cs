@@ -50,6 +50,8 @@ namespace Solution
         [SerializeField] private Sprite emptyBoardRoom;
         [SerializeField] private Image rightRoomView;
         private bool boardPaperTaken;
+        private Image inventoryPaperBackdrop;
+        private RawImage inventoryPaperPrint;
         private const string BoardClueName = "Board Clue Paper";
         [SerializeField] private CameraSlot nightVisionCamera;
         [SerializeField] private Sprite nightVisionPaper;
@@ -96,7 +98,9 @@ namespace Solution
 
             bool showClue = nightVisionCamera && nightVisionCamera.IsCameraActive && nightVisionPaper;
             Sprite paper = showClue ? nightVisionPaper : paperCloseUp.sprite;
-            if (centerBackgroundImage.sprite != paper)
+            if (zoomView == ZoomView.InventoryPaper)
+                inventoryPaperPrint.texture = paper.texture;
+            else if (centerBackgroundImage.sprite != paper)
                 centerBackgroundImage.sprite = paper;
         }
 
@@ -683,7 +687,13 @@ namespace Solution
             fadeOverlay.gameObject.SetActive(true);
             fadeOverlay.blocksRaycasts = true;
             yield return FadeTo(1f);
-            centerBackgroundImage.sprite = sprite;
+            if (nextView == ZoomView.InventoryPaper)
+                ShowInventoryPaper(sprite);
+            else
+            {
+                if (inventoryPaperBackdrop) inventoryPaperBackdrop.gameObject.SetActive(false);
+                centerBackgroundImage.sprite = sprite;
+            }
             bool returnedFromBoard = zoomView == ZoomView.Board && nextView == ZoomView.Room;
             zoomView = nextView;
             if (nextView == ZoomView.Paper)
@@ -706,6 +716,39 @@ namespace Solution
             if (nextView == ZoomView.Room) sceneNavigation.SetInteractionLocked(false);
             if (nextView == ZoomView.Paper) ChapterDialogue.Show("S04_PAT_hintForCandle");
             if (nextView == ZoomView.Candles) ChapterDialogue.Show("S04_PAT_05");
+        }
+
+        private void ShowInventoryPaper(Sprite page)
+        {
+            if (!inventoryPaperBackdrop)
+            {
+                inventoryPaperBackdrop = new GameObject("Inventory paper backdrop", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                var backdrop = inventoryPaperBackdrop.rectTransform;
+                backdrop.SetParent(centerBackgroundImage.transform, false);
+                backdrop.anchorMin = Vector2.zero;
+                backdrop.anchorMax = Vector2.one;
+                backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
+                inventoryPaperBackdrop.color = new Color(.055f, .048f, .04f);
+                inventoryPaperBackdrop.raycastTarget = false;
+
+                var margin = new GameObject("Page margins", typeof(RectTransform)).GetComponent<RectTransform>();
+                margin.SetParent(backdrop, false);
+                margin.anchorMin = new Vector2(.05f, .07f);
+                margin.anchorMax = new Vector2(.95f, .93f);
+                margin.offsetMin = margin.offsetMax = Vector2.zero;
+
+                inventoryPaperPrint = new GameObject("Clue manuscript", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                inventoryPaperPrint.transform.SetParent(margin, false);
+                inventoryPaperPrint.raycastTarget = false;
+                // Both original plates use the same framing. Crop inside the torn edges and below the pin.
+                var crop = Rect.MinMaxRect(.084f, .17f, .918f, .851f);
+                inventoryPaperPrint.uvRect = crop;
+                var fit = inventoryPaperPrint.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                fit.aspectRatio = page.texture.width * crop.width / (page.texture.height * crop.height);
+            }
+            inventoryPaperPrint.texture = page.texture;
+            inventoryPaperBackdrop.gameObject.SetActive(true);
         }
 
         private void ClearPaperFromBoard()
@@ -883,6 +926,7 @@ namespace Solution
         protected override void OnDisable()
         {
             base.OnDisable();
+            if (inventoryPaperBackdrop) inventoryPaperBackdrop.gameObject.SetActive(false);
             if (hintCanvas) hintCanvas.gameObject.SetActive(false);
             FinishBoardApparition();
             if (numberCanvas) numberCanvas.gameObject.SetActive(false);
