@@ -5,18 +5,26 @@ using UnityEngine.SceneManagement;
 
 public class RollingText : MonoBehaviour
 {
+    [Header("Rolling Settings")]
     public float scollSpeed = 40f;
+    public string mainMenuScene = "MainMenu";
+
+    [Header("Background Music")]
+    public AudioSource audioSource;
 
     private RectTransform rectTransform;
     private bool isRolling = false;
-
-    public string mainMenuScene = "MainMenu";
 
     public static bool CameFromCredit = false;
 
     private void Start()
     {
         rectTransform = GetComponent<RectTransform>();
+
+        if (audioSource != null)
+        {
+            audioSource.loop = true;
+        }
     }
 
     private void Update()
@@ -33,6 +41,13 @@ public class RollingText : MonoBehaviour
         if (isRolling) return;
 
         isRolling = true;
+
+        // เริ่มเล่นเพลง BG
+        if (audioSource != null)
+        {
+            audioSource.Play();
+        }
+
         StartCoroutine(ToMainMenu());
     }
 
@@ -54,6 +69,12 @@ public class RollingText : MonoBehaviour
     private void GoToMainMenu()
     {
         isRolling = false;
+
+        // หยุดเพลง BG
+        if (audioSource != null)
+        {
+            audioSource.Stop();
+        }
 
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;

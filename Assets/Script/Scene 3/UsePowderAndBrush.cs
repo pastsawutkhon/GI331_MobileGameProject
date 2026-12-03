@@ -16,7 +16,6 @@ namespace Solution
         [Header("Step 2: Makeup Brush")]
         [SerializeField] private string step2ItemName = "Brush";
         [SerializeField] private GameObject step2UIToShow;
-        [SerializeField] private AudioSource audioWhisper;
 
         [Header("Target Settings")]
         [SerializeField] private string requiredTargetTag = "DropTarget";
@@ -93,7 +92,6 @@ namespace Solution
                             currentStep = Step.Completed;
                             ChapterDialogue.Show("S03_PAT_03", "S03_PAT_04");
 
-                            audioWhisper.Play();
                         }
 
                         if (consumeItemOnDrop)
