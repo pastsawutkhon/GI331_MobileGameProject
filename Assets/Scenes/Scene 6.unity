@@ -664,13 +664,13 @@ MonoBehaviour:
   tapePeel: {fileID: 8300000, guid: 6449c57f95d04e0390a500d731abb172, type: 3}
   cardInsert: {fileID: 8300000, guid: 8fe884d541ea4faa86ca8a09858c067c, type: 3}
   nearStep: {fileID: 8300000, guid: 5e149fa8af6d4f1ba8a4ce534a11d8d5, type: 3}
+  tunnelBrother: {fileID: 21300000, guid: 1569466af8ba46cfbc21dcb764fcea0c, type: 3}
+  roomAmbience: {fileID: 8300000, guid: f8d05122e04e431089e4dfcfea7c5a3a, type: 3}
+  tunnelAmbience: {fileID: 8300000, guid: 9d7f2e5b9ca548ef802faf65db34b094, type: 3}
   leftStep: {fileID: 21300000, guid: d4874ad914544182a076c28eaeda24e8, type: 3}
   rightStep: {fileID: 21300000, guid: cccb621115674e41a7b4c942359f4123, type: 3}
   reaching: {fileID: 21300000, guid: 01e3e4e1e8514b8382eb0a71923b87c0, type: 3}
-  tunnelBrother: {fileID: 21300000, guid: 1569466af8ba46cfbc21dcb764fcea0c, type: 3}
-  roomAmbience: {fileID: 8300000, guid: f8d05122e04e431089e4dfcfea7c5a3a, type: 3}
   shoeShadowMaterial: {fileID: 2100000, guid: 86681e1bd1b147d42839792aa961615a, type: 2}
-  tunnelAmbience: {fileID: 8300000, guid: 9d7f2e5b9ca548ef802faf65db34b094, type: 3}
   brother: {fileID: 21300000, guid: 799d56325c6c435bb800592aca48a7e6, type: 3}
   sdIcon: {fileID: 21300000, guid: 1f1b6e73fc144c20948a6cc549e7c63a, type: 3}
   screwdriver: {fileID: 21300000, guid: 0fe8a159469347558c3a5d9a22ce7bcf, type: 3}
@@ -763,6 +763,7 @@ GameObject:
   - component: {fileID: 558505302}
   - component: {fileID: 558505301}
   - component: {fileID: 558505303}
+  - component: {fileID: 558505304}
   m_Layer: 0
   m_Name: Ending Manage
   m_TagString: Untagged
@@ -812,6 +813,103 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Solution.BackToMainMenu
   destinationScene: MainMenu
+--- !u!82 &558505304
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 558505300}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 3928937384901956961, guid: 67580be5e8924da48bea094a68009b1a, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: ba27b8dc71cd4314e88e78db48c87088, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &564780982
 GameObject:
   m_ObjectHideFlags: 0
@@ -2202,6 +2300,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RollingText
   scollSpeed: 45
   mainMenuScene: MainMenu
+  audioSource: {fileID: 558505304}
 --- !u!114 &1411893510
 MonoBehaviour:
   m_ObjectHideFlags: 0
