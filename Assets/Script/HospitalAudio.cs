@@ -67,6 +67,11 @@ public sealed class HospitalAudio : MonoBehaviour
         }
         BindButtons();
     }
+    public static void StopGameplayMusic()
+    {
+        if (instance && instance.music) instance.music.Stop();
+    }
+
     static void Tap() => Play("tap");
     public static void Play(string key)
     {

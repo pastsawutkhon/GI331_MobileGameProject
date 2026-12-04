@@ -785,6 +785,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EndCredit
   UI_endCredit: {fileID: 1022875498}
   rollingText: {fileID: 1411893509}
+  skipButton: {fileID: 2045663785}
 --- !u!4 &558505302
 Transform:
   m_ObjectHideFlags: 0

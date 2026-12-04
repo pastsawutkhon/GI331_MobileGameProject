@@ -33,6 +33,9 @@ public class ScreenShot : MonoBehaviour
 
     private void Start()
     {
+#if UNITY_STANDALONE_WIN
+        LayoutWindowsPreview();
+#endif
         if (previewPanel != null) previewPanel.SetActive(false);
     }
 
@@ -111,6 +114,33 @@ public class ScreenShot : MonoBehaviour
     }
 
     // ===== Preview =====
+#if UNITY_STANDALONE_WIN
+    private static void Place(RectTransform rect, Vector2 min, Vector2 max)
+    {
+        rect.anchorMin = min;
+        rect.anchorMax = max;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+
+    private void LayoutWindowsPreview()
+    {
+        if (!previewPanel || !previewImage) return;
+        Place((RectTransform)previewPanel.transform, Vector2.zero, Vector2.one);
+        Place((RectTransform)previewImage.transform.parent, Vector2.zero, Vector2.one);
+        Place(previewImage.rectTransform, new Vector2(.12f, .17f), new Vector2(.88f, .93f));
+        foreach (var button in previewPanel.GetComponentsInChildren<Button>(true))
+        {
+            var rect = (RectTransform)button.transform;
+            switch (button.name)
+            {
+                case "Save": Place(rect, new Vector2(.12f, .05f), new Vector2(.47f, .14f)); break;
+                case "Share": Place(rect, new Vector2(.53f, .05f), new Vector2(.88f, .14f)); break;
+                case "Back": Place(rect, new Vector2(.85f, .92f), new Vector2(.98f, .99f)); break;
+            }
+        }
+    }
+#endif
+
     private void ShowPreview()
     {
         if (previewTexture != null) Destroy(previewTexture);
@@ -144,6 +174,12 @@ public class ScreenShot : MonoBehaviour
 
 #if UNITY_EDITOR
         SaveInEditor();
+#elif UNITY_STANDALONE_WIN
+        string pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        string folder = Path.Combine(pictures, "When the Candle Die");
+        Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, currentFileName), currentBytes);
+        Debug.Log("Saved screenshot to " + folder);
 #else
         SaveOnDevice();
 #endif
@@ -190,6 +226,15 @@ public class ScreenShot : MonoBehaviour
             return;
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        var helper = Path.Combine(Application.dataPath, "SharePicture.exe");
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = helper,
+            Arguments = "\"" + Path.GetFullPath(currentFilePath) + "\"",
+            UseShellExecute = false
+        });
+#else
         new NativeShare()
             .AddFile(currentFilePath)
             .SetSubject("แชร์ภาพจากเกมของฉัน!")
@@ -197,6 +242,7 @@ public class ScreenShot : MonoBehaviour
             .SetCallback((result, target) =>
                 Debug.Log($"Share result: {result}, target: {target}"))
             .Share();
+#endif
     }
 
     private void OnDisable()

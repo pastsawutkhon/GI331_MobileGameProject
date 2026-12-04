@@ -18,6 +18,24 @@ public class Message : MonoBehaviour
 
     private void Awake()
     {
+#if UNITY_STANDALONE_WIN
+        if (messagePanel && messageText)
+        {
+            var panel = (RectTransform)messagePanel.transform;
+            panel.anchorMin = new Vector2(.10f, .38f);
+            panel.anchorMax = new Vector2(.90f, .38f);
+            panel.anchoredPosition = Vector2.zero;
+            panel.sizeDelta = new Vector2(0, 180);
+            var label = messageText.rectTransform;
+            label.anchorMin = Vector2.zero;
+            label.anchorMax = Vector2.one;
+            label.offsetMin = new Vector2(16, 8);
+            label.offsetMax = new Vector2(-16, -8);
+            messageText.margin = Vector4.zero;
+            messageText.enableAutoSizing = true;
+            messageText.alignment = TextAlignmentOptions.Center;
+        }
+#endif
         if (messagePanel != null)
             messagePanel.SetActive(false);
     }

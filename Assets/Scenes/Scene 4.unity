@@ -1575,9 +1575,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1008059453}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Script: {fileID: 11500000, guid: dae8cbe79d224eff95b4e41cee024aa9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_EditorClassIdentifier: Assembly-CSharp::Solution.NavigationChevron
   m_Material: {fileID: 0}
   m_Color: {r: 0.82, g: 0.86, b: 0.77, a: 1}
   m_RaycastTarget: 0
@@ -1586,20 +1586,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 112
-    m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 112
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
-    m_LineSpacing: 1
-  m_Text: "\u2039"
+  pointsRight: 0
 --- !u!222 &1008059456
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3187,9 +3174,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1471486059}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Script: {fileID: 11500000, guid: dae8cbe79d224eff95b4e41cee024aa9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_EditorClassIdentifier: Assembly-CSharp::Solution.NavigationChevron
   m_Material: {fileID: 0}
   m_Color: {r: 0.82, g: 0.86, b: 0.77, a: 1}
   m_RaycastTarget: 0
@@ -3198,20 +3185,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 112
-    m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 112
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
-    m_LineSpacing: 1
-  m_Text: "\u203A"
+  pointsRight: 1
 --- !u!222 &1471486062
 CanvasRenderer:
   m_ObjectHideFlags: 0
